@@ -12,9 +12,14 @@ import type {PublicStatus} from '@/lib/public-settings';
 export function Hero({status}: {status: PublicStatus}) {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="container hero-grid">
-      <div className="hero-copy" style={{gridColumn: '1 / -1'}}>
-        <p className="kicker">Humboldt Kolleg · Akure, Nigeria</p>
-        <h1 id="hero-title">Theme: {CONFERENCE.theme}</h1>
+      <div className="hero-figure">
+        <Image src={HERO_IMAGE.src} alt={HERO_IMAGE.alt} fill priority sizes="100vw" style={{objectPosition: HERO_IMAGE.position}} />
+        <div className="hero-title">
+          <p className="kicker">Humboldt Kolleg · Akure, Nigeria</p>
+          <h1 id="hero-title">{CONFERENCE.theme}</h1>
+        </div>
+      </div>
+      <div>
         <ul className="hero-facts" aria-label="Key facts">
           <li><span className="fact-label">Dates</span><span className="fact-value">{CONFERENCE.dates}</span></li>
           <li><span className="fact-label">Venue</span><span className="fact-value">FUTA, Akure</span></li>
@@ -27,13 +32,6 @@ export function Hero({status}: {status: PublicStatus}) {
           <Link href="/submit" className="btn btn-secondary">Call for abstracts</Link>
           <Link href="/programme" className="text-link">View the programme</Link>
         </div>
-      </div>
-      <div className="hero-visual" style={{gridColumn: '1 / -1', maxWidth: 'none'}}>
-        <span className="hero-badge">Fully sponsored · No fees</span>
-        <figure className="hero-figure" style={{aspectRatio: 'auto', height: 'clamp(24rem, 50vw, 40rem)'}}>
-          <Image src={HERO_IMAGE.src} alt={HERO_IMAGE.alt} fill priority sizes="100vw" style={{objectPosition: HERO_IMAGE.position}} />
-          <figcaption><strong>Biodiversity · Climate · Food</strong></figcaption>
-        </figure>
       </div>
     </div>
     <div className="container hero-hosts" aria-label="Host institution and sponsor">
@@ -78,18 +76,16 @@ export function Subthemes() {
         <div><p className="kicker kicker-light">Scientific programme</p><h2 id="themes-title">Scientific themes</h2></div>
         <p>{SUBTHEMES_INTRO}</p>
       </div>
-      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))', gap: '1rem', marginBottom: '2rem'}}>
-        {[
-          {file: 'forest-canopy-stand', alt: 'Tall forest trees seen from beneath the canopy'},
-          {file: 'forest-buttress-tree', alt: 'Broad buttress roots spreading from the base of a tree'}
-        ].map(photo => <a key={photo.file} href={`/images/forest/${photo.file}.webp`} style={{position: 'relative', display: 'block', height: 'clamp(20rem, 35vw, 30rem)', overflow: 'hidden', borderRadius: 'var(--radius-lg)'}}>
-          <Image src={`/images/forest/${photo.file}.webp`} alt={photo.alt} fill sizes="(max-width: 760px) 100vw, 50vw" style={{objectFit: 'cover'}} />
-        </a>)}
-      </div>
       <ol className="theme-list-home">
         {SUBTHEMES.map(t => <li key={t.no} className="theme-item">
-          <span className="theme-no" aria-hidden="true"><small>Track</small>{t.no}</span>
-          <div><h3><span className="sr-only">Track {t.no}: </span>{t.title}</h3><p>{t.text}</p></div>
+          <div className="theme-image">
+            <Image src={t.image.src} alt={t.image.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
+          </div>
+          <div className="theme-copy">
+            <span className="theme-no">Track {t.no}</span>
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </div>
         </li>)}
       </ol>
       <div className="themes-cta">

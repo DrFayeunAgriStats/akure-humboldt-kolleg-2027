@@ -44,14 +44,19 @@ export const SUBTHEMES_INTRO =
 
 export const SUBTHEMES = [
   {no: '01', title: 'Climate change, sustainable natural resources, biodiversity conservation and food security',
+    image: {src: '/images/forest/forest-canopy-stand.webp', alt: 'Tall forest trees seen from beneath the canopy'},
     text: 'Understanding connected pressures on ecosystems, natural resources and resilient food systems.'},
   {no: '02', title: 'Youth-led innovation for climate-smart agroecological systems and environmental advocacy',
+    image: {src: '/images/subthemes/youth-agroecology.webp', alt: 'Young growers examining crops together on a demonstration farm'},
     text: 'Creating space for emerging leaders, youth-driven climate solutions and transformative advocacy.'},
   {no: '03', title: 'Indigenous and nature-based solutions for the biodiversity–climate–food security nexus',
+    image: {src: '/images/subthemes/agroforestry.webp', alt: 'A farmer tending crops under the shade of tall trees'},
     text: 'Connecting place-based knowledge and nature-positive approaches with scientific evidence.'},
   {no: '04', title: 'One Health approaches, human health and food security under climate change',
+    image: {src: '/images/subthemes/one-health.webp', alt: 'Field workers observing goats and crops on a mixed farm'},
     text: 'Investigating how people, ecosystems, health and food systems influence one another.'},
   {no: '05', title: 'Emerging technologies and innovations for the biodiversity–climate–food nexus',
+    image: {src: '/images/subthemes/precision-agriculture.webp', alt: 'A researcher with a field tablet and a survey drone above crop rows'},
     text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'}
 ] as const;
 
@@ -123,6 +128,5 @@ export const CONTACT = {
 export const HERO_IMAGE = {
   src: '/images/forest/forest-tall-trunks-climbers.webp',
   alt: 'Tall tropical forest trees covered in climbing plants above dense green undergrowth',
-  // Keeps the large trunk on the right in the tall desktop crop; the wide mobile crop shows the full stand.
   position: '62% 50%'
 } as const;
