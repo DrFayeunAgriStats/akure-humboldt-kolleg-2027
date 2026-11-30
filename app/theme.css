@@ -452,6 +452,13 @@ details.plain-card > summary { cursor: pointer; }
 .partner-name { display: block; font: 600 1.2rem/1.3 var(--font-serif); color: var(--forest-900); margin-top: .25rem; }
 @media (max-width: 760px) { .partners-grid { grid-template-columns: 1fr; } .partner { flex-direction: column; align-items: flex-start; } }
 
+/* Humboldt Foundation sponsor logo */
+.hero-hosts .inst-logo[src$="avh-supported-by.png"] { width: clamp(180px, 22vw, 220px); max-width: 100%; height: auto; flex-shrink: 0; }
+.partner .inst-logo[src$="avh-supported-by.png"] { width: clamp(180px, 21vw, 230px); max-width: 100%; height: auto; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .hero-hosts .host-item:has(.inst-logo[src$="avh-supported-by.png"]) { flex-wrap: wrap; }
+}
+
 /* Contact */
 .contact-band { background: var(--forest-800); color: #dfe9e2; }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
