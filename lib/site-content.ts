@@ -14,10 +14,12 @@ export const CONFERENCE = {
 } as const;
 
 export const ABOUT = {
-  lead: 'A scientific meeting focused on biodiversity conservation, climate change and food security.',
+  lead: 'How can we protect biodiversity, respond to climate change and strengthen food security at the same time?',
   paragraphs: [
-    'A Humboldt Kolleg brings alumni of the Alexander von Humboldt Foundation together with researchers in the host region. The Akure meeting addresses questions linked across West African farming systems: the management of soils and crop diversity, changing weather conditions and decisions about land use.',
-    'The scientific programme is being developed around five sub-themes, with research presentations and discussion among scientists and practitioners.'
+    'Hosted by the Federal University of Technology, Akure (FUTA), with support from the Alexander von Humboldt Foundation, the Akure Humboldt Kolleg 2027 brings together Humboldt alumni, researchers, policymakers, practitioners and community leaders. The meeting will examine how science, innovation and community engagement can help Nigeria and the wider region respond to these connected challenges.',
+    'Climate change puts pressure on ecosystems and food supplies, while biodiversity loss reduces the ability of ecosystems to cope with disruption. Decisions about conservation, climate adaptation and access to food can reinforce one another or create trade-offs for local communities. The Kolleg will examine where action on one challenge can advance progress on the others, and how communities can help shape those decisions.',
+    'The five scientific sub-themes cover biodiversity conservation and sustainable natural resource management, youth-led climate-smart innovation and advocacy, Indigenous knowledge and nature-based solutions, One Health, and emerging technologies. Together, they connect evidence from different disciplines with the practical choices facing communities and policymakers.',
+    'Through research presentations, workshops and discussion, the Kolleg aims to develop collaborative research agendas and practical recommendations for policy and practice. Early-career researchers and postgraduate students will have opportunities to present their work, meet potential mentors and learn about research opportunities in Germany, including Alexander von Humboldt Foundation programmes.'
   ],
   facts: [
     {value: '3', label: 'Conference days', detail: '16–18 March 2027'},
@@ -27,15 +29,15 @@ export const ABOUT = {
 } as const;
 
 export const AUDIENCE = {
-  intro: 'The meeting is intended for researchers and practitioners working on biodiversity, climate and food security, particularly early-career scientists at West African institutions.',
+  intro: 'The Kolleg welcomes people working across biodiversity conservation, climate action, food security and health, with particular opportunities for early-career researchers and postgraduate students.',
   groups: [
     'Humboldt Foundation alumni',
-    'Researchers and academics',
-    'Climate and biodiversity professionals',
-    'Agricultural scientists',
-    'One Health practitioners',
-    'Early-career scientists and students',
-    'Technology and data innovators'
+    'Researchers, academics and early-career scientists',
+    'Postgraduate students',
+    'Policymakers and government officials',
+    'Community leaders and civil society organisations',
+    'Conservation, climate and One Health practitioners',
+    'Industry professionals and technology innovators'
   ]
 } as const;
 
