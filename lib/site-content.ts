@@ -62,12 +62,6 @@ export const SUBTHEMES = [
     text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'}
 ] as const;
 
-export const PROGRAMME = {
-  summary: 'Monday 15 March is for arrival and the pre-conference workshop on grant writing. The three conference days run from Tuesday 16 to Thursday 18 March.',
-  note: 'Session times, speakers and the detailed agenda will be published when finalised.',
-  caveat: 'Subject to confirmation by the organising committee.'
-} as const;
-
 export const PARTICIPATION_STEPS = [
   {title: 'Register', text: 'Participant details and institutional affiliation'},
   {title: 'Submit an abstract', text: 'Up to 300 words under one of the five sub-themes'},
@@ -75,8 +69,8 @@ export const PARTICIPATION_STEPS = [
 ] as const;
 
 export const VENUE = {
-  intro: 'FUTA is the host institution for the Kolleg in Akure, Ondo State, south-western Nigeria. Details of the meeting hall, accommodation and travel arrangements will be published with the programme.',
-  mapNote: 'The map shows the FUTA campus area. The exact conference hall, entrance and travel arrangements will be confirmed by the organising committee.',
+  intro: 'FUTA is the host institution for the Kolleg in Akure, Ondo State, south-western Nigeria.',
+  mapNote: 'The map shows the FUTA campus area in Akure.',
   mapEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=5.1185%2C7.2960%2C5.1505%2C7.3122&layer=mapnik&marker=7.30409%2C5.13146',
   mapLarger: 'https://www.openstreetmap.org/?mlat=7.30409&mlon=5.13146#map=15/7.30409/5.13146',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=Federal%20University%20of%20Technology%20Akure%2C%20Nigeria',

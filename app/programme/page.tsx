@@ -1,7 +1,6 @@
 import {Shell} from '@/components/Shell';
 import {getSupabaseServer,hasConfig} from '@/lib/supabase/server';
 import {Schedule} from './schedule';
-import {DraftProgramme} from './draft';
 
 export const metadata={
  title:'Programme',
@@ -19,7 +18,12 @@ export default async function Page(){
     sessions=r.data||[];
   }
   return <Shell title="Programme" kicker="15–18 March 2027 · FUTA, Akure" intro="Monday 15 March is for arrival and the pre-conference workshop on grant writing. The three conference days run from Tuesday 16 to Thursday 18 March." wide>
-    <p>Federal University of Technology, Akure · All times in West Africa Time (WAT). The detailed scientific programme is subject to approval by the organising committee.</p>
-    {sessions.length?<Schedule sessions={sessions}/>:<DraftProgramme/>}
+    {sessions.length > 0 ? <>
+      <p>All times are in West Africa Time (WAT).</p>
+      <Schedule sessions={sessions} />
+    </> : <dl className="detail-list plain-card">
+      <div><dt>Monday 15 March</dt><dd>Arrival and pre-conference workshop on grant writing</dd></div>
+      <div><dt>Tuesday 16 to Thursday 18 March</dt><dd>Scientific conference</dd></div>
+    </dl>}
   </Shell>;
 }
