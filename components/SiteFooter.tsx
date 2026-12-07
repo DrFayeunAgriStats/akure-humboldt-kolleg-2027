@@ -1,8 +1,10 @@
+import {getPublicationStatus} from '@/lib/publication-status';
 import Link from 'next/link';
 import {NexusMark} from './NexusMark';
 import {CONFERENCE, CONTACT, INSTITUTIONS} from '@/lib/site-content';
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const publication = await getPublicationStatus();
   return <footer className="site-footer">
     <div className="container footer-grid">
       <div className="footer-identity">
@@ -20,8 +22,8 @@ export function SiteFooter() {
           <li><Link href="/participation">Participation</Link></li>
           <li><Link href="/contact">Contact</Link></li>
           <li><Link href="/programme">Programme</Link></li>
-          <li><Link href="/speakers">Speakers</Link></li>
-          <li><Link href="/abstracts">Abstract book</Link></li>
+          {publication.speakers && <li><Link href="/speakers">Speakers</Link></li>}
+          {publication.abstracts && <li><Link href="/abstracts">Abstract book</Link></li>}
           <li><Link href="/venue">Venue and travel</Link></li>
         </ul>
       </nav>
@@ -41,7 +43,7 @@ export function SiteFooter() {
       </div>
     </div>
     <div className="container footer-bottom">
-      <span>© 2026 {CONFERENCE.name} Organising Committee. Conference details are subject to confirmation.</span>
+      <span>© 2026 {CONFERENCE.name} Organising Committee.</span>
       <span><Link href="/privacy">Privacy notice</Link> · Website by <a href="https://ableflourish.com" target="_blank" rel="noopener noreferrer">Able-Flourish Digital Solutions</a></span>
     </div>
   </footer>;

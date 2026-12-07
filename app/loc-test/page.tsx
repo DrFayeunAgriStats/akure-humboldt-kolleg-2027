@@ -3,6 +3,8 @@ import {redirect} from 'next/navigation';
 import {Shell} from '@/components/Shell';
 import {LOC_TEST_COOKIE} from '@/lib/conference-mode';
 
+export const metadata = {robots: {index: false, follow: false}};
+
 export default async function Page() {
   const active = (await cookies()).get(LOC_TEST_COOKIE)?.value === '1';
   async function chooseMode(data: FormData) {

@@ -4,9 +4,9 @@ import {InstitutionLogo} from '@/components/InstitutionLogo';
 import {VenuePhoto} from '@/components/VenuePhoto';
 import {
   ABOUT, AUDIENCE, CONFERENCE, CONTACT, HERO_IMAGE, INSTITUTIONS, PARTICIPATION_STEPS,
-  PROGRAMME, SUBTHEMES, SUBTHEMES_INTRO, VENUE
+  SUBTHEMES, SUBTHEMES_INTRO, VENUE
 } from '@/lib/site-content';
-import {OUTLINE_DAYS} from '@/lib/programme-outline';
+import {getPublicationStatus} from '@/lib/publication-status';
 import type {PublicStatus} from '@/lib/public-settings';
 
 export function Hero({status}: {status: PublicStatus}) {
@@ -30,7 +30,7 @@ export function Hero({status}: {status: PublicStatus}) {
             ? <Link href="/register" className="btn btn-primary">Register now — free</Link>
             : <Link href="/register" className="btn btn-primary">Registration information</Link>}
           <Link href="/submit" className="btn btn-secondary">Call for abstracts</Link>
-          <Link href="/programme" className="text-link">View the programme</Link>
+          <Link href="/programme" className="text-link">Programme and dates</Link>
         </div>
       </div>
     </div>
@@ -69,7 +69,8 @@ export function About() {
   </section>;
 }
 
-export function Subthemes() {
+export async function Subthemes() {
+  const publication = await getPublicationStatus();
   return <section id="subthemes" className="section themes-section" aria-labelledby="themes-title">
     <div className="container">
       <div className="section-head">
@@ -90,29 +91,7 @@ export function Subthemes() {
       </ol>
       <div className="themes-cta">
         <Link href="/submit" className="btn btn-gold">Read the call for abstracts</Link>
-        <Link href="/abstracts" className="btn btn-ghost-light">Browse the abstract book</Link>
-      </div>
-    </div>
-  </section>;
-}
-
-export function Programme() {
-  return <section id="programme" className="section" aria-labelledby="programme-title">
-    <div className="container">
-      <div className="section-head">
-        <div><p className="kicker">15–18 March 2027</p><h2 id="programme-title">Programme and dates</h2></div>
-        <p>{PROGRAMME.summary}</p>
-      </div>
-      <ol className="programme-grid" aria-label="Outline of the four days">
-        {OUTLINE_DAYS.map((d, i) => <li key={d.date} className="day">
-          <span className="day-date">{d.date}</span>
-          <h3>{d.theme}</h3>
-          <p>{i === 0 ? 'Grant-writing workshop' : d.rows.length + ' outline sessions'}</p>
-        </li>)}
-      </ol>
-      <div className="programme-foot">
-        <p><span className="status-tag">Outline</span> {PROGRAMME.note} {PROGRAMME.caveat}</p>
-        <Link href="/programme" className="btn btn-secondary">Full programme outline</Link>
+        {publication.abstracts && <Link href="/abstracts" className="btn btn-ghost-light">Browse the abstract book</Link>}
       </div>
     </div>
   </section>;
@@ -167,7 +146,7 @@ export function Venue() {
         </figure>
       </div>
       <div className="venue-landmark">
-        <a className="venue-landmark-image" href={VENUE.monument.src} target="_blank" rel="noopener noreferrer" aria-label="View the original unedited FUTA monument photograph">
+        <a className="venue-landmark-image" href={VENUE.monument.src} target="_blank" rel="noopener noreferrer" aria-label="View the FUTA monument photograph">
           {/* Original supplied photograph; no AI retouching or watermark removal. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={VENUE.monument.src} alt={VENUE.monument.alt} width={865} height={1536} loading="lazy" decoding="async" />
