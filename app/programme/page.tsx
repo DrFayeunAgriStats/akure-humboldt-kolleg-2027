@@ -21,9 +21,12 @@ export default async function Page(){
     {sessions.length > 0 ? <>
       <p>All times are in West Africa Time (WAT).</p>
       <Schedule sessions={sessions} />
-    </> : <dl className="detail-list plain-card">
-      <div><dt>Monday 15 March</dt><dd>Arrival and pre-conference workshop on grant writing</dd></div>
-      <div><dt>Tuesday 16 to Thursday 18 March</dt><dd>Scientific conference</dd></div>
-    </dl>}
+    </> : <>
+      <dl className="detail-list plain-card">
+        <div><dt>Monday 15 March</dt><dd>Arrival and pre-conference workshop on grant writing</dd></div>
+        <div><dt>Tuesday 16 to Thursday 18 March</dt><dd>Scientific conference</dd></div>
+      </dl>
+      <p>The detailed schedule, including session times and speakers, will be published once confirmed.</p>
+    </>}
   </Shell>;
 }
