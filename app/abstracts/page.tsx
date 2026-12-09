@@ -2,7 +2,7 @@ import {redirect} from 'next/navigation';
 import {Shell} from '@/components/Shell';
 import {getPublicationStatus} from '@/lib/publication-status';
 import {getSupabaseServer, hasConfig} from '@/lib/supabase/server';
-import {THEMES} from '@/lib/themes';
+import {isThemeTrack, THEMES} from '@/lib/themes';
 
 export const metadata = {
   title: 'Abstract book',
@@ -24,7 +24,7 @@ async function getAbstracts(track?: string) {
 
 export default async function Page({searchParams}: {searchParams: Promise<{track?: string}>}) {
   const params = await searchParams;
-  const track = params.track && /^[1-5]$/.test(params.track) ? params.track : undefined;
+  const track = typeof params.track === 'string' && /^\d$/.test(params.track) && isThemeTrack(Number(params.track)) ? params.track : undefined;
   const abstracts = await getAbstracts(track);
   if (!abstracts.length && (!track || !(await getPublicationStatus()).abstracts)) redirect('/submit');
 

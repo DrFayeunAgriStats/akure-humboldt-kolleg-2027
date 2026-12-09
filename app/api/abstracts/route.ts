@@ -1,3 +1,4 @@
+import {isThemeTrack} from '@/lib/themes';
 import {NextRequest, NextResponse} from 'next/server';
 import {authorized, error, validText, wordCount, emailSend, escapeHtml} from '@/lib/api';
 import {uploadAbstractFile} from '@/lib/abstract-file';
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
   if (!body && !hasFile) return error('Enter abstract text or upload an abstract file.');
   if (body.length > 5000 || wordCount(body) > 300)
     return error('The abstract must not exceed 300 words or 5000 characters.');
-  if (!Number.isInteger(track) || track < 1 || track > 5) return error('Please choose one of the five sub-themes.');
+  if (!isThemeTrack(track)) return error('Please choose a sub-theme from the list.');
   if (presentation !== 'oral' && presentation !== 'poster') return error('Please choose oral or poster presentation.');
 
   const isTest = testing;

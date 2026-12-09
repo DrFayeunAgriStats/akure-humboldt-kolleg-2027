@@ -1,3 +1,5 @@
+import {THEMES} from './themes';
+
 // Approved public conference content (carried over verbatim from the previously
 // published homepage). Edit here, not in components, so wording stays consistent.
 
@@ -18,12 +20,12 @@ export const ABOUT = {
   paragraphs: [
     'Hosted by the Federal University of Technology, Akure (FUTA), with support from the Alexander von Humboldt Foundation, the Akure Humboldt Kolleg 2027 brings together Humboldt alumni, researchers, policymakers, practitioners and community leaders. The meeting will examine how science, innovation and community engagement can help Nigeria and the wider region respond to these connected challenges.',
     'Climate change puts pressure on ecosystems and food supplies, while biodiversity loss reduces the ability of ecosystems to cope with disruption. Decisions about conservation, climate adaptation and access to food can reinforce one another or create trade-offs for local communities. The Kolleg will examine where action on one challenge can advance progress on the others, and how communities can help shape those decisions.',
-    'The five scientific sub-themes cover biodiversity conservation and sustainable natural resource management, youth-led climate-smart innovation and advocacy, Indigenous knowledge and nature-based solutions, One Health, and emerging technologies. Together, they connect evidence from different disciplines with the practical choices facing communities and policymakers.',
+    'The nine scientific sub-themes span conservation, climate adaptation, One Health, emerging technologies, sustainable production and urban food systems. Together, they connect evidence from different disciplines with the practical choices facing communities and policymakers.',
     'Through research presentations, workshops and discussion, the Kolleg aims to develop collaborative research agendas and practical recommendations for policy and practice. Early-career researchers and postgraduate students will have opportunities to present their work, meet potential mentors and learn about research opportunities in Germany, including Alexander von Humboldt Foundation programmes.'
   ],
   facts: [
     {value: '3', label: 'Conference days', detail: '16–18 March 2027'},
-    {value: '5', label: 'Scientific sub-themes', detail: 'From conservation to new technologies'},
+    {value: String(THEMES.length), label: 'Scientific sub-themes', detail: 'From conservation to new technologies'},
     {value: '₦0', label: 'Participation fee', detail: 'No registration or abstract-submission fee'}
   ]
 } as const;
@@ -42,29 +44,33 @@ export const AUDIENCE = {
 } as const;
 
 export const SUBTHEMES_INTRO =
-  'The planned call for abstracts covers five sub-themes on biodiversity, climate adaptation, food security, One Health and emerging technologies.';
+  'Explore the nine research tracks on biodiversity, climate change and food security.';
 
 export const SUBTHEMES = [
-  {no: '01', title: 'Climate change, sustainable natural resources, biodiversity conservation and food security',
+  {
     image: {src: '/images/forest/forest-canopy-stand.webp', alt: 'Tall forest trees seen from beneath the canopy'},
     text: 'Understanding connected pressures on ecosystems, natural resources and resilient food systems.'},
-  {no: '02', title: 'Youth-led innovation for climate-smart agroecological systems and environmental advocacy',
+  {
     image: {src: '/images/subthemes/youth-agroecology.webp', alt: 'Young growers examining crops together on a demonstration farm'},
     text: 'Creating space for emerging leaders, youth-driven climate solutions and transformative advocacy.'},
-  {no: '03', title: 'Indigenous and nature-based solutions for the biodiversity–climate–food security nexus',
+  {
     image: {src: '/images/subthemes/agroforestry.webp', alt: 'A farmer tending crops under the shade of tall trees'},
     text: 'Connecting place-based knowledge and nature-positive approaches with scientific evidence.'},
-  {no: '04', title: 'One Health approaches, human health and food security under climate change',
+  {
     image: {src: '/images/subthemes/one-health.webp', alt: 'Field workers observing goats and crops on a mixed farm'},
     text: 'Investigating how people, ecosystems, health and food systems influence one another.'},
-  {no: '05', title: 'Emerging technologies and innovations for the biodiversity–climate–food nexus',
+  {
     image: {src: '/images/subthemes/precision-agriculture.webp', alt: 'A researcher with a field tablet and a survey drone above crop rows'},
-    text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'}
+    text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'},
+  {image: null, text: 'Using AI and spatial data to support food production, climate analysis and natural resource management.'},
+  {image: null, text: 'Integrating crops, trees and animals and exploring the use of lesser-known edible species.'},
+  {image: null, text: 'Applying advances in breeding, biotechnology and food processing across agricultural value chains.'},
+  {image: null, text: 'Exploring how edible landscapes and urban food production can support climate resilience.'}
 ] as const;
 
 export const PARTICIPATION_STEPS = [
   {title: 'Register', text: 'Participant details and institutional affiliation'},
-  {title: 'Submit an abstract', text: 'Up to 300 words under one of the five sub-themes'},
+  {title: 'Submit an abstract', text: 'Up to 300 words under one of the nine sub-themes'},
   {title: 'Track your submission', text: 'Review updates through a private author portal'}
 ] as const;
 
