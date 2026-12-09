@@ -7,7 +7,7 @@ import {THEMES} from '@/lib/themes';
 
 export const metadata = {
   title: 'Call for abstracts',
-  description: 'Submit an abstract of up to 300 words to Akure Humboldt Kolleg 2027 under one of five sub-themes on biodiversity, climate change and food security.',
+  description: 'Submit an abstract of up to 300 words to Akure Humboldt Kolleg 2027 under one of nine sub-themes on biodiversity, climate change and food security.',
   alternates: {canonical: '/submit'}
 };
 export const dynamic = 'force-dynamic';
@@ -24,10 +24,10 @@ export default async function Page() {
     registered = Boolean(r.data);
   }
 
-  return <Shell title="Call for abstracts" kicker="Five sub-themes · Up to 300 words" intro="Share research on biodiversity, climate change and food security under one of the five scientific sub-themes."
+  return <Shell title="Call for abstracts" kicker="Nine sub-themes · Up to 300 words" intro="Share research on biodiversity, climate change and food security under one of the nine scientific sub-themes."
     notice={<TestModeNotice show={testing && state === 'open'} />}>
     <div className="guidelines">
-      <p className="lead-copy">Submit research under one of the five sub-themes. Submission is free; abstracts stay private unless accepted and released by the scientific committee.</p>
+      <p className="lead-copy">Submit research under one of the nine sub-themes. Submission is free; abstracts stay private unless accepted and released by the scientific committee.</p>
       <details className="plain-card">
         <summary>Sub-themes and author guidelines</summary>
         <ol className="theme-list">{THEMES.map((t, i) => <li key={i}>{t}</li>)}</ol>

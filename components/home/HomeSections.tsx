@@ -1,3 +1,4 @@
+import {THEMES} from '@/lib/themes';
 import Image from 'next/image';
 import Link from 'next/link';
 import {InstitutionLogo} from '@/components/InstitutionLogo';
@@ -78,14 +79,14 @@ export async function Subthemes() {
         <p>{SUBTHEMES_INTRO}</p>
       </div>
       <ol className="theme-list-home">
-        {SUBTHEMES.map(t => <li key={t.no} className="theme-item">
-          <div className="theme-image">
-            <Image src={t.image.src} alt={t.image.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
-          </div>
+        {THEMES.map((title, index) => <li key={title} className="theme-item">
+          {SUBTHEMES[index].image && <div className="theme-image">
+            <Image {...SUBTHEMES[index].image} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
+          </div>}
           <div className="theme-copy">
-            <span className="theme-no">Track {t.no}</span>
-            <h3>{t.title}</h3>
-            <p>{t.text}</p>
+            <span className="theme-no">Track {String(index + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p>{SUBTHEMES[index].text}</p>
           </div>
         </li>)}
       </ol>
