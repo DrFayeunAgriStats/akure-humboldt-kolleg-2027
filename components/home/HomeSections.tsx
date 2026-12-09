@@ -80,9 +80,9 @@ export async function Subthemes() {
       </div>
       <ol className="theme-list-home">
         {THEMES.map((title, index) => <li key={title} className="theme-item">
-          {SUBTHEMES[index].image && <div className="theme-image">
+          <div className="theme-image">
             <Image {...SUBTHEMES[index].image} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
-          </div>}
+          </div>
           <div className="theme-copy">
             <span className="theme-no">Track {String(index + 1).padStart(2, '0')}</span>
             <h3>{title}</h3>
