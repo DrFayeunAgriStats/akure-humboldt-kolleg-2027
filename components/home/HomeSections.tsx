@@ -26,6 +26,7 @@ export function Hero({status}: {status: PublicStatus}) {
           <li><span className="fact-label">Venue</span><span className="fact-value">FUTA, Akure</span></li>
           <li><span className="fact-label">Participation</span><span className="fact-value">Free</span></li>
         </ul>
+        <p>15 March is for arrival and the grant-writing workshop. The scientific conference runs from 16 to 18 March.</p>
         <div className="hero-ctas">
           {status.registrationOfficiallyOpen
             ? <Link href="/register" className="btn btn-primary">Register now — free</Link>
