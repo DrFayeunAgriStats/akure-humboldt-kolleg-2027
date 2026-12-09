@@ -62,10 +62,10 @@ export const SUBTHEMES = [
   {
     image: {src: '/images/subthemes/precision-agriculture.webp', alt: 'A researcher with a field tablet and a survey drone above crop rows'},
     text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'},
-  {image: null, text: 'Using AI and spatial data to support food production, climate analysis and natural resource management.'},
-  {image: null, text: 'Integrating crops, trees and animals and exploring the use of lesser-known edible species.'},
-  {image: null, text: 'Applying advances in breeding, biotechnology and food processing across agricultural value chains.'},
-  {image: null, text: 'Exploring how edible landscapes and urban food production can support climate resilience.'}
+  {image: {src: '/images/subthemes/ai-geo-informatics.webp', alt: 'A researcher holding a crop map on a tablet as a drone surveys a maize field'}, text: 'Using AI and spatial data to support food production, climate analysis and natural resource management.'},
+  {image: {src: '/images/subthemes/integrated-agroforestry.webp', alt: 'A farmer inspecting crops beneath trees on a mixed farm with goats'}, text: 'Integrating crops, trees and animals and exploring the use of lesser-known edible species.'},
+  {image: {src: '/images/subthemes/agricultural-biotechnology.webp', alt: 'A crop scientist examining seed samples in a laboratory beside food-processing equipment'}, text: 'Applying advances in breeding, biotechnology and food processing across agricultural value chains.'},
+  {image: {src: '/images/subthemes/urban-edible-landscapes.webp', alt: 'Raised beds of leafy vegetables and fruit trees in an urban garden'}, text: 'Exploring how edible landscapes and urban food production can support climate resilience.'}
 ] as const;
 
 export const PARTICIPATION_STEPS = [
