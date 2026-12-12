@@ -1,6 +1,6 @@
 import {SiteHeader} from '@/components/SiteHeader';
 import {SiteFooter} from '@/components/SiteFooter';
-import {Hero} from '@/components/home/HomeSections';
+import {Contact, Hero} from '@/components/home/HomeSections';
 import {getPublicConferenceSettings, publicStatus} from '@/lib/public-settings';
 
 export const metadata = {alternates: {canonical: '/'}};
@@ -14,6 +14,7 @@ export default async function HomePage() {
     <SiteHeader />
     <main id="main" className="home" tabIndex={-1}>
       <Hero status={status} />
+      <Contact />
     </main>
     <SiteFooter />
   </>;

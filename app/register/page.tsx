@@ -27,9 +27,8 @@ export default async function Page() {
     existing = r.data;
   }
 
-  return <Shell title="Registration" kicker="15–18 March 2027 · Free participation" intro="Register once to attend the Kolleg and to submit abstracts. It takes about two minutes."
+  return <Shell title="Registration" kicker="15–18 March 2027 · Free participation"
     notice={<TestModeNotice show={testing && state === 'open'} />}>
-    <p className="lead-copy">The Kolleg is fully sponsored. <strong>There is no registration fee</strong> and no payment step.</p>
 
     {existing ? <section className="plain-card summary-card" aria-labelledby="reg-summary">
       <span className="eyebrow-small">{existing.is_demo ? 'TEST REGISTRATION' : 'YOUR REGISTRATION'}</span>
@@ -55,12 +54,12 @@ export default async function Page() {
         </>
       : <div className="plain-card cta-card">
           <h2>Start your registration</h2>
-          <ol className="step-list">
-            <li>Sign in with your email and password.</li>
-            <li>Complete the short registration form (about 2 minutes).</li>
-            <li>Receive your registration reference by email.</li>
-          </ol>
-          <Link className="app-button" href="/login?next=/register">Sign in to register</Link>
+          <div className="action-row">
+            <Link className="app-button" href="/login?mode=create&next=/register">Create an account</Link>
+            <Link className="app-button app-btn-secondary" href="/login?next=/register">Sign in to register</Link>
+          </div>
+          <p>After signing in, complete the registration form. Your registration reference will arrive by email.</p>
+          {settings.registration_deadline && <p className="help">Registration closes {formatDeadline(settings.registration_deadline)}.</p>}
         </div>)
 
     : <div className="message" role="status">
