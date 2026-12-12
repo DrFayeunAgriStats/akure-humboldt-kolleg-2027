@@ -12,10 +12,12 @@ import type {PublicStatus} from '@/lib/public-settings';
 
 export function Hero({status}: {status: PublicStatus}) {
   return <section className="hero" aria-labelledby="hero-title">
-    <div className="container hero-grid">
+    <div className="container hero-banner">
+      <Image className="hero-photo" src="/images/forest/forest-tall-trunks-climbers.webp"
+        alt="" fill priority sizes="(max-width: 1160px) 100vw, 1160px" />
       <div className="hero-copy">
-        <h1 id="hero-title">{CONFERENCE.name}</h1>
-        <p className="hero-topic">Biodiversity, Climate Change and Food Security</p>
+        <p className="hero-event">{CONFERENCE.name}</p>
+        <h1 id="hero-title">Biodiversity, Climate Change and Food Security</h1>
         <ul className="hero-facts" aria-label="Conference details">
           <li>{CONFERENCE.dates}</li>
           <li>FUTA, Akure</li>
@@ -23,15 +25,12 @@ export function Hero({status}: {status: PublicStatus}) {
         </ul>
         <div className="hero-ctas">
           {status.registrationOfficiallyOpen
-            ? <Link href="/register" className="btn btn-primary">Register Free</Link>
-            : <Link href="/register" className="btn btn-primary">Registration information</Link>}
-          <Link href="/submit" className="btn btn-secondary">Call for abstracts</Link>
+            ? <Link href="/register" className="btn btn-gold">Register Free</Link>
+            : <Link href="/register" className="btn btn-gold">Registration information</Link>}
+          <Link href="/submit" className="btn btn-ghost-light">Call for abstracts</Link>
           <Link href="/programme" className="text-link">Programme</Link>
         </div>
         <p className="hero-status">Arrival and grant-writing workshop on 15 March. Scientific conference from 16 to 18 March.</p>
-      </div>
-      <div className="hero-figure">
-        <Image src={VENUE.photo.src} alt={VENUE.photo.alt} fill priority sizes="(max-width: 860px) 100vw, 50vw" />
       </div>
     </div>
     <div className="container hero-hosts" aria-label="Host institution and sponsor">
