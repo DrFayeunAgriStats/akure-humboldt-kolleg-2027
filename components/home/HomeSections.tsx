@@ -16,7 +16,6 @@ export function Hero({status}: {status: PublicStatus}) {
       <Image className="hero-photo" src="/images/forest/forest-tall-trunks-climbers.webp"
         alt="" fill priority sizes="(max-width: 1160px) 100vw, 1160px" />
       <div className="hero-copy">
-        <p className="hero-event">{CONFERENCE.name}</p>
         <h1 id="hero-title">Biodiversity, Climate Change and Food Security</h1>
         <ul className="hero-facts" aria-label="Conference details">
           <li>{CONFERENCE.dates}</li>
@@ -103,7 +102,7 @@ export function Participation({status}: {status: PublicStatus}) {
       <div>
         <p className="kicker">Participation</p>
         <h2 id="participation-title">Registration and abstracts</h2>
-        <p>Participation and abstract submission are free. Sign in once with your email to register, submit abstracts and follow their review.</p>
+        <p>Participation is free. Sign in with your email to submit an abstract, register for the Kolleg or track your submission. Humboldtians may register without submitting an abstract.</p>
         <ol className="steps">
           {PARTICIPATION_STEPS.map(s => <li key={s.title}><div><strong>{s.title}</strong><span>{s.text}</span></div></li>)}
         </ol>

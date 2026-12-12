@@ -4,7 +4,7 @@ import {Schedule} from './schedule';
 
 export const metadata={
  title:'Programme',
- description:'Scientific programme for Akure Humboldt Kolleg 2027, 15–18 March 2027 at FUTA, Akure.',
+ description:'Scientific programme for FUTA Humboldt Kolleg, 2027, 15–18 March 2027 at FUTA, Akure.',
  alternates:{canonical:'/programme'}
 };
 export const dynamic='force-dynamic';

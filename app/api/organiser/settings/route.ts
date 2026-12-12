@@ -38,7 +38,7 @@ export async function PATCH(req: NextRequest) {
 
   const db = await getSupabaseServer();
   const {data, error: updateError} = await db.from('conference_settings').update(patch).eq('id', 1)
-    .select('registration_open,submissions_open,registration_deadline,abstract_deadline,demo_mode,updated_at').maybeSingle();
+    .select('registration_open,submissions_open,registration_deadline,abstract_deadline,abstract_opens_at,demo_mode,updated_at').maybeSingle();
   if (updateError || !data) return error('Launch settings could not be saved.', updateError?.code === '42501' ? 403 : 500);
   return NextResponse.json({settings: data}, {headers: {'Cache-Control': 'no-store'}});
 }

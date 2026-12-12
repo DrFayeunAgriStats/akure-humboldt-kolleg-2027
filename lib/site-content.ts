@@ -2,8 +2,8 @@
 // published homepage). Edit here, not in components, so wording stays consistent.
 
 export const CONFERENCE = {
-  name: 'Akure Humboldt Kolleg 2027',
-  shortName: 'Akure Humboldt Kolleg',
+  name: 'FUTA Humboldt Kolleg, 2027',
+  shortName: 'FUTA Humboldt Kolleg',
   theme: 'Intersection of Biodiversity Conservation, Climate Change and Food Security: the role of science, innovation and community engagement',
   dates: '15–18 March 2027',
   datesLong: 'Monday 15 – Thursday 18 March 2027',
@@ -45,8 +45,8 @@ export const SUBTHEMES = [
 ] as const;
 
 export const PARTICIPATION_STEPS = [
-  {title: 'Register', text: 'Participant details and institutional affiliation'},
   {title: 'Submit an abstract', text: 'Up to 300 words under one of the nine sub-themes'},
+  {title: 'Register to attend', text: 'Submit your abstract first, or register directly if you are a Humboldtian'},
   {title: 'Track your submission', text: 'Review updates through a private author portal'}
 ] as const;
 

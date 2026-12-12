@@ -6,7 +6,7 @@ import {isThemeTrack, THEMES} from '@/lib/themes';
 
 export const metadata = {
   title: 'Abstract book',
-  description: 'Peer-reviewed abstracts accepted for Akure Humboldt Kolleg 2027, published after committee approval.',
+  description: 'Peer-reviewed abstracts accepted for FUTA Humboldt Kolleg, 2027, published after committee approval.',
   alternates: {canonical: '/abstracts'}
 };
 export const dynamic = 'force-dynamic';

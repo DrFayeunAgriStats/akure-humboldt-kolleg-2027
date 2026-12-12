@@ -9,6 +9,7 @@ type Settings = {
   submissions_open: boolean;
   registration_deadline: string | null;
   abstract_deadline: string | null;
+  abstract_opens_at: string | null;
   demo_mode: boolean;
   updated_at: string | null;
 };
@@ -58,7 +59,7 @@ export function LaunchControls({initial}: {initial: Settings}) {
       ] as const).map(([key, label, isOpen]) => <div className="launch-switch" key={key}>
         <div>
           <span className="eyebrow-small">{label.toUpperCase()}</span>
-          <p className={'launch-state ' + (isOpen ? 'is-open' : 'is-closed')}>{isOpen ? 'Open' : 'Closed'}</p>
+          <p className={'launch-state ' + (isOpen ? 'is-open' : 'is-closed')}>{isOpen ? (key === 'submissions_open' && s.abstract_opens_at && Date.now() < Date.parse(s.abstract_opens_at) ? 'Scheduled' : 'Open') : 'Closed'}</p>
         </div>
         <button type="button" className={'app-button' + (isOpen ? ' app-btn-secondary' : '')} disabled={busy}
           onClick={() => void save({[key]: !isOpen}, isOpen
@@ -75,6 +76,7 @@ export function LaunchControls({initial}: {initial: Settings}) {
     </form>
     <p className="help">
       {s.registration_deadline ? 'Registration closes ' + formatDeadline(s.registration_deadline) + '. ' : 'No registration deadline set. '}
+      {s.abstract_opens_at ? 'Abstracts open ' + formatDeadline(s.abstract_opens_at) + '. ' : ''}
       {s.abstract_deadline ? 'Abstracts close ' + formatDeadline(s.abstract_deadline) + '. ' : 'No abstract deadline set. '}
       Leave a deadline empty for none.
     </p>

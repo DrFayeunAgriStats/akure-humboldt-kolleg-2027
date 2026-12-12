@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Akure Humboldt Kolleg 2027 — design system
+   FUTA Humboldt Kolleg, 2027 — design system
    Palette: deep forest green, warm ivory, restrained gold, charcoal.
    Type: Source Serif 4 (editorial headings) + Inter (interface and body text).
    ========================================================================== */
@@ -318,13 +318,18 @@ details.plain-card > summary { cursor: pointer; }
 .section-head p { margin: 0; color: var(--muted); font-size: 1.08rem; }
 @media (max-width: 860px) { .section-head { grid-template-columns: 1fr; } }
 
+.conference-timeline { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
+@media (max-width: 600px) {
+  .timeline-dates { display: block; }
+  .timeline-dates div { display: block; margin-bottom: .75rem; }
+}
+
 /* Hero */
 .hero { background: var(--paper); border-bottom: 1px solid var(--line-soft); padding-top: clamp(.75rem, 3vw, 2rem); }
 .hero-banner { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-lg); background: var(--forest-950); color: #fff; margin-bottom: clamp(.75rem, 2.5vw, 1.5rem); }
 .hero-photo { object-fit: cover; object-position: 62% 50%; z-index: -2; }
 .hero-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #081a14f5 8%, #081a14e6 43%, #081a1460 78%, #081a1430); }
 .hero-copy { padding: clamp(1.25rem, 5vw, 4.5rem) clamp(.25rem, 3vw, 2rem); }
-.hero-event { color: var(--gold-200); margin: 0 0 .6rem; font-weight: 700; font-size: clamp(.85rem, 2vw, 1rem); }
 .hero h1 { max-width: 18ch; color: #fff; font-size: clamp(1.95rem, 5vw, 4.25rem); line-height: 1.1; margin: 0 0 .85rem; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .95rem; font-weight: 600; }
 .hero-facts li + li::before { content: "·"; margin-right: .65rem; color: var(--gold-200); }

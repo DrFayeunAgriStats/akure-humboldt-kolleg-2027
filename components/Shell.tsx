@@ -20,7 +20,7 @@ export function Shell({title, kicker, intro, notice, wide, children}: {
     <main id="main" tabIndex={-1}>
       <div className="page-head">
         <div className={'container ' + (wide ? '' : 'container-narrow')}>
-          <p className="kicker">{kicker || 'Akure Humboldt Kolleg 2027'}</p>
+          <p className="kicker">{kicker || 'FUTA Humboldt Kolleg, 2027'}</p>
           <h1>{title}</h1>
           {intro && <p className="page-intro">{intro}</p>}
         </div>

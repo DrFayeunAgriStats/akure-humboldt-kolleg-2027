@@ -30,9 +30,9 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
 
   return <header className="site-header">
     <div className="container site-header-inner">
-      <Link href="/" className="brand" aria-label="Akure Humboldt Kolleg 2027 — home">
+      <Link href="/" className="brand" aria-label="FUTA Humboldt Kolleg, 2027 — home">
         <NexusMark size={38} className="brand-mark" />
-        <span className="brand-text"><span className="brand-name">Akure Humboldt Kolleg <span className="brand-year">2027</span></span>
+        <span className="brand-text"><span className="brand-name">FUTA Humboldt Kolleg, <span className="brand-year">2027</span></span>
           <span className="brand-meta">15–18 Mar 2027 · FUTA, Akure</span></span>
       </Link>
       <button ref={toggleRef} type="button" className="nav-toggle" aria-expanded={open} aria-controls="site-nav"
