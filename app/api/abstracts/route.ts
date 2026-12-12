@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   const isTest = testing;
   const db = await getSupabaseServer();
   const reg = await db.from('registrations').select('id').eq('user_id', user.id).eq('is_demo', isTest).maybeSingle();
-  if (!reg.data) return error('Please register for the Kolleg before submitting an abstract.', 403);
+  if (reg.error) return error('Your registration status could not be checked. Please try again.', 503);
 
   let path: string | null = null;
   if (file instanceof File && file.size) {
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   const insertion = await db.from('abstracts').insert({
     user_id: user.id,
     is_demo: isTest,
-    registration_id: reg.data.id,
+    registration_id: reg.data?.id ?? null,
     author_name: String(author).trim(),
     email: user.email,
     institution: String(institution).trim(),

@@ -79,9 +79,14 @@ reset role;
 
 select t.as_user('00000000-0000-0000-0000-0000000000c1', 'newcomer@example.org');
 set role authenticated;
+select t.expect_error($$insert into public.registrations(user_id,email,full_name,institution,country,humboldt_status,german_fellowship,submitting_abstract,category,consent_data,is_demo)
+  values ('00000000-0000-0000-0000-0000000000c1','newcomer@example.org','Nia Newcomer','UNILAG','Nigeria','non-humboldtian',false,true,'student',true,false)$$,
+  'a claimed abstract without a submission does not permit registration', '42501');
+insert into public.abstracts(user_id,author_name,email,institution,title,body,track,presentation_type,is_demo)
+  values ('00000000-0000-0000-0000-0000000000c1','Nia Newcomer','newcomer@example.org','UNILAG','Abstract before registration',(select body from words),9,'poster',false);
 insert into public.registrations(user_id,email,full_name,institution,country,humboldt_status,german_fellowship,submitting_abstract,category,consent_data,is_demo)
-  values ('00000000-0000-0000-0000-0000000000c1','newcomer@example.org','Nia Newcomer','UNILAG','Nigeria','non-humboldtian',false,false,'student',true,false);
-select t.ok(true, 'a first-time participant registers officially');
+  values ('00000000-0000-0000-0000-0000000000c1','newcomer@example.org','Nia Newcomer','UNILAG','Nigeria','non-humboldtian',false,true,'student',true,false);
+select t.ok(true, 'a first-time participant registers officially after submitting');
 select t.expect_rows($$select * from public.registrations$$, 1, 'newcomer cannot see anyone else''s records');
 reset role;
 

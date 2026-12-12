@@ -3,17 +3,17 @@ import {Shell} from '@/components/Shell';
 
 export const metadata = {
   title: 'Privacy notice',
-  description: 'How Akure Humboldt Kolleg 2027 collects, uses and protects the personal information of participants, authors and reviewers.',
+  description: 'How FUTA Humboldt Kolleg, 2027 collects, uses and protects the personal information of participants, authors and reviewers.',
   alternates: {canonical: '/privacy'}
 };
 
 // NOTE FOR THE ORGANISING COMMITTEE: this notice should be reviewed and approved by
 // the LOC (and FUTA's data-protection contact) before official registration opens.
 export default function Page() {
-  return <Shell title="Privacy notice" kicker="Akure Humboldt Kolleg 2027" intro="How we collect, use and protect the information of participants, authors and reviewers.">
+  return <Shell title="Privacy notice" kicker="FUTA Humboldt Kolleg, 2027" intro="How we collect, use and protect the information of participants, authors and reviewers.">
     <div className="prose">
       <h2>Who is responsible</h2>
-      <p>This website is operated for the Local Organising Committee of Akure Humboldt Kolleg 2027, hosted by the
+      <p>This website is operated for the Local Organising Committee of FUTA Humboldt Kolleg, 2027, hosted by the
         Federal University of Technology, Akure (FUTA), by Able-Flourish Digital Solutions. The conference convener is
         Prof. Jonathan C. Onyekwelu, Department of Forestry and Wood Technology, FUTA. Questions about your information:
         {' '}<a href="mailto:jconyekwelu@futa.edu.ng">jconyekwelu@futa.edu.ng</a>.</p>

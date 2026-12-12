@@ -7,7 +7,7 @@ import {STATUS_LABEL} from '@/lib/labels';
 
 export const metadata = {
   title: 'My portal',
-  description: 'Private portal for registered participants and submitting authors at Akure Humboldt Kolleg 2027.',
+  description: 'Private portal for registered participants and submitting authors at FUTA Humboldt Kolleg, 2027.',
   alternates: {canonical: '/dashboard'},
   robots: {index: false, follow: false}
 };
@@ -47,14 +47,14 @@ export default async function Page() {
       <section className="plain-card" aria-labelledby="card-reg">
         <span className="eyebrow-small">REGISTRATION</span>
         <h2 id="card-reg">{reg ? registrationReference(reg.serial_number, reg.is_demo) : 'Not registered'}</h2>
-        <p>{reg ? reg.full_name : 'Registration is free and required before submitting an abstract.'}</p>
+        <p>{reg ? reg.full_name : 'Submit an abstract before registering. Humboldtians can register without an abstract.'}</p>
         <Link href="/register" className={reg ? '' : 'app-button'}>{reg ? 'View registration details' : 'Register now'}</Link>
       </section>
       <section className="plain-card" aria-labelledby="card-abs">
         <span className="eyebrow-small">ABSTRACTS</span>
         <h2 id="card-abs">{subs?.length || 0} submitted</h2>
         <p>Abstracts of up to 300 words under one of the nine sub-themes.</p>
-        <Link href="/submit">{reg ? 'Submit an abstract' : 'Call for abstracts'}</Link>
+        <Link href="/submit">Submit an abstract</Link>
       </section>
       <section className="plain-card" aria-labelledby="card-fee">
         <span className="eyebrow-small">PARTICIPATION</span>
@@ -79,7 +79,7 @@ export default async function Page() {
               </tr>)}</tbody>
             </table>
           </div>
-        : <p>You have not submitted an abstract yet. {reg && <Link href="/submit">Submit one now</Link>}</p>}
+        : <p>You have not submitted an abstract yet. <Link href="/submit">Submit one now</Link></p>}
     </section>
   </Shell>;
 }

@@ -4,7 +4,7 @@ import {safeNext} from '@/lib/redirect';
 
 export const metadata = {
   title: 'Sign in',
-  description: 'Secure email sign-in for Akure Humboldt Kolleg 2027 participants, reviewers and organisers.',
+  description: 'Secure email sign-in for FUTA Humboldt Kolleg, 2027 participants, reviewers and organisers.',
   alternates: {canonical: '/login'},
   robots: {index: false, follow: false}
 };

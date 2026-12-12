@@ -19,6 +19,7 @@ export type ConferenceSettings = {
   submissions_open: boolean;
   registration_deadline: string | null;
   abstract_deadline: string | null;
+  abstract_opens_at: string | null;
   demo_mode: boolean;
   updated_at: string | null;
   /** false when the settings could not be read; everything is then treated as closed. */
@@ -30,6 +31,7 @@ const FAIL_CLOSED: ConferenceSettings = {
   submissions_open: false,
   registration_deadline: null,
   abstract_deadline: null,
+  abstract_opens_at: null,
   demo_mode: true,
   updated_at: null,
   available: false
@@ -41,7 +43,7 @@ export const getConferenceSettings = cache(async (): Promise<ConferenceSettings>
     const db = await getSupabaseServer();
     const {data, error} = await db
       .from('conference_settings')
-      .select('registration_open,submissions_open,registration_deadline,abstract_deadline,demo_mode,updated_at')
+      .select('registration_open,submissions_open,registration_deadline,abstract_deadline,abstract_opens_at,demo_mode,updated_at')
       .eq('id', 1)
       .maybeSingle();
     if (error || !data) return FAIL_CLOSED;
@@ -67,6 +69,7 @@ function gate(open: boolean, deadline: string | null, s: ConferenceSettings): Ga
 }
 
 export const registrationState = (s: ConferenceSettings) => gate(s.registration_open, s.registration_deadline, s);
-export const submissionState = (s: ConferenceSettings) => gate(s.submissions_open, s.abstract_deadline, s);
+export const submissionState = (s: ConferenceSettings) =>
+  gate(s.submissions_open && !(s.abstract_opens_at && Date.now() < Date.parse(s.abstract_opens_at)), s.abstract_deadline, s);
 
 export {registrationReference, abstractReference, formatDeadline} from './conference-mode-shared';

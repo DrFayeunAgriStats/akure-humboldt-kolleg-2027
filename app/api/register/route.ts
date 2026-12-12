@@ -24,8 +24,7 @@ export async function POST(req: NextRequest) {
   if (!validText(d.full_name, 3, 160) || !validText(d.institution, 2, 200) || !validText(d.country, 2, 80))
     return error('Please complete your name, institution and country.');
   if (!['humboldtian', 'non-humboldtian'].includes(String(d.humboldt_status))
-    || !['yes', 'no'].includes(String(d.german_fellowship))
-    || !['yes', 'no'].includes(String(d.submitting_abstract)))
+    || !['yes', 'no'].includes(String(d.german_fellowship)))
     return error('Please answer all participation questions.');
   if (d.consent_data !== 'on' && d.consent_data !== true) return error('Consent to data processing is required to register.');
   if (!['student', 'academic', 'professional', 'other'].includes(String(d.category))) return error('Please choose a delegate category.');
@@ -33,6 +32,13 @@ export async function POST(req: NextRequest) {
   const optional = (v: unknown, max: number) => typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null;
   const isTest = testing;
   const db = await getSupabaseServer();
+  const abstracts = await db.from('abstracts').select('id')
+    .eq('user_id', user.id).eq('is_demo', isTest).neq('status', 'draft').limit(1);
+  if (abstracts.error) return error('Your submission status could not be checked. Please try again.', 503);
+  const hasAbstract = Boolean(abstracts.data?.length);
+  if (!hasAbstract && d.humboldt_status !== 'humboldtian')
+    return error('Please submit an abstract from this account before registering.', 403);
+
   const r = await db.from('registrations').insert({
     user_id: user.id,
     is_demo: isTest,
@@ -44,7 +50,7 @@ export async function POST(req: NextRequest) {
     phone: optional(d.phone, 25),
     humboldt_status: d.humboldt_status,
     german_fellowship: d.german_fellowship === 'yes',
-    submitting_abstract: d.submitting_abstract === 'yes',
+    submitting_abstract: hasAbstract,
     category: d.category,
     consent_data: true,
     consent_media: d.consent_media === 'on' || d.consent_media === true
@@ -58,7 +64,7 @@ export async function POST(req: NextRequest) {
   const reference = registrationReference(r.data.serial_number, isTest);
   if (user.email) await emailSend(user.email,
     (isTest ? 'Test registration recorded — ' : 'Registration confirmed — ') + reference,
-    `<p>Thank you for registering for Akure Humboldt Kolleg 2027 (15–18 March 2027, FUTA, Akure).</p>
+    `<p>Thank you for registering for FUTA Humboldt Kolleg, 2027 (15–18 March 2027, FUTA, Akure).</p>
      <p>Your registration reference is <strong>${reference}</strong>. Participation is free.</p>` +
     (isTest ? '<p><strong>Pre-launch test record:</strong> this is not an official registration.</p>' : ''));
   if (process.env.ORGANISER_NOTIFICATION_EMAIL) await emailSend(process.env.ORGANISER_NOTIFICATION_EMAIL,

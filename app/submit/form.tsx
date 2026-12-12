@@ -57,7 +57,8 @@ export function AbstractForm() {
     <p>Submission reference: <strong>{reference}</strong></p>
     <p>{emailAccepted ? 'Your confirmation email was accepted for sending.' : 'Email confirmation is unavailable. Please keep this reference.'} You can view your submission and its decision in My portal.</p>
     <div className="action-row">
-      <Link className="app-button" href="/dashboard">Go to my portal</Link>
+      <Link className="app-button" href="/register">Register to attend</Link>
+      <Link className="app-button app-btn-secondary" href="/dashboard">Go to my portal</Link>
       <button type="button" className="app-button app-btn-secondary" onClick={() => { setReference(''); setBody(''); }}>Submit another abstract</button>
     </div>
   </div>;

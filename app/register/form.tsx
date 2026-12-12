@@ -3,7 +3,7 @@ import {useState, FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 
-export function RegisterForm() {
+export function RegisterForm({humboldtianOnly = false}: {humboldtianOnly?: boolean}) {
   const [reference, setReference] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,9 +44,10 @@ export function RegisterForm() {
     <fieldset>
       <legend>Your participation</legend>
       <label>Delegate category<select name="category" required defaultValue=""><option value="" disabled>Select</option><option value="student">Student</option><option value="academic">Researcher / academic</option><option value="professional">Professional / practitioner</option><option value="other">Other</option></select></label>
-      <label>Humboldt status<select name="humboldt_status" required defaultValue=""><option value="" disabled>Select</option><option value="humboldtian">Humboldtian (Humboldt Foundation alumnus/alumna)</option><option value="non-humboldtian">Not a Humboldtian</option></select></label>
+      {humboldtianOnly
+        ? <label className="checkbox-row"><input type="checkbox" name="humboldt_status" value="humboldtian" required /> <span>I am an Alexander von Humboldt Foundation alumnus or alumna.</span></label>
+        : <label>Humboldt status<select name="humboldt_status" required defaultValue=""><option value="" disabled>Select</option><option value="humboldtian">Humboldtian (Humboldt Foundation alumnus/alumna)</option><option value="non-humboldtian">Not a Humboldtian</option></select></label>}
       <label>Have you held a German research fellowship?<select name="german_fellowship" required defaultValue=""><option value="" disabled>Select</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-      <label>Do you plan to submit an abstract?<select name="submitting_abstract" required defaultValue=""><option value="" disabled>Select</option><option value="yes">Yes</option><option value="no">No</option></select></label>
     </fieldset>
     <fieldset>
       <legend>Consent</legend>

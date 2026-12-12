@@ -14,11 +14,11 @@ const title = `${CONFERENCE.name} — ${CONFERENCE.theme}`;
 const description = 'A Humboldt Kolleg hosted by the Federal University of Technology, Akure (FUTA), 15–18 March 2027. Nine scientific sub-themes. Free participation.';
 
 export const metadata: Metadata = {
-  title: { default: title, template: '%s — Akure Humboldt Kolleg 2027' },
+  title: { default: title, template: '%s — FUTA Humboldt Kolleg, 2027' },
   description,
   metadataBase: new URL(baseUrl),
   openGraph: {
-    title, description, type: 'website', siteName: 'Akure Humboldt Kolleg 2027', locale: 'en_NG',
+    title, description, type: 'website', siteName: 'FUTA Humboldt Kolleg, 2027', locale: 'en_NG',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: `${CONFERENCE.name} — ${CONFERENCE.theme}` }]
   },
   twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image'] },

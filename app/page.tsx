@@ -1,3 +1,4 @@
+import {ConferenceTimeline} from '@/components/ConferenceTimeline';
 import {SiteHeader} from '@/components/SiteHeader';
 import {SiteFooter} from '@/components/SiteFooter';
 import {Contact, Hero} from '@/components/home/HomeSections';
@@ -8,12 +9,16 @@ export const metadata = {alternates: {canonical: '/'}};
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const status = publicStatus(await getPublicConferenceSettings());
+  const settings = await getPublicConferenceSettings();
+  const status = publicStatus(settings);
   return <>
     <a className="skip-link" href="#main">Skip to main content</a>
     <SiteHeader />
     <main id="main" className="home" tabIndex={-1}>
       <Hero status={status} />
+      <div className="container conference-timeline">
+        <ConferenceTimeline opensAt={settings.abstract_opens_at} deadline={settings.abstract_deadline} />
+      </div>
       <Contact />
     </main>
     <SiteFooter />
