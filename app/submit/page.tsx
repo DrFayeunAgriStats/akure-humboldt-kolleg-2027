@@ -3,7 +3,6 @@ import {Shell, TestModeNotice} from '@/components/Shell';
 import {AbstractForm} from './form';
 import {currentUser, getSupabaseServer} from '@/lib/supabase/server';
 import {participantTestMode, getConferenceSettings, submissionState, formatDeadline} from '@/lib/conference-mode';
-import {THEMES} from '@/lib/themes';
 
 export const metadata = {
   title: 'Call for abstracts',
@@ -24,23 +23,19 @@ export default async function Page() {
     registered = Boolean(r.data);
   }
 
-  return <Shell title="Call for abstracts" kicker="Nine sub-themes · Up to 300 words" intro="Share research on biodiversity, climate change and food security under one of the nine scientific sub-themes."
+  return <Shell title="Call for abstracts" kicker="Nine scientific sub-themes"
     notice={<TestModeNotice show={testing && state === 'open'} />}>
-    <div className="guidelines">
-      <p className="lead-copy">Submit research under one of the nine sub-themes. Submission is free; abstracts stay private unless accepted and released by the scientific committee.</p>
-      <details className="plain-card">
-        <summary>Sub-themes and author guidelines</summary>
-        <ol className="theme-list">{THEMES.map((t, i) => <li key={i}>{t}</li>)}</ol>
-        <ul>
-          <li>Length: up to 300 words. Enter text or upload an abstract document.</li>
-          <li>Keywords are required. Separate them with commas.</li>
-          <li>Presenting author must be registered for the Kolleg.</li>
-          <li>Attachment: PDF, DOC or DOCX, up to 2 MB, visible only to organisers and assigned reviewers.</li>
-          <li>Indicate your preference for an oral or poster presentation.</li>
-        </ul>
-      </details>
-      {settings.abstract_deadline && <p className="help">Submission deadline: <strong>{formatDeadline(settings.abstract_deadline)}</strong>.</p>}
-    </div>
+    {settings.abstract_deadline && <p className="message"><strong>Abstract submission deadline</strong><br />{formatDeadline(settings.abstract_deadline)}</p>}
+    <section className="plain-card guidelines" aria-labelledby="author-guidelines">
+      <h2 id="author-guidelines">Author guidelines</h2>
+      <ul>
+        <li>Choose one of the <Link href="/subthemes">nine scientific sub-themes</Link>.</li>
+        <li>Write up to 300 words. Enter the text or upload a PDF, DOC or DOCX file up to 2 MB.</li>
+        <li>Enter keywords separated by commas and choose oral or poster presentation.</li>
+        <li>The presenting author must register for the Kolleg.</li>
+      </ul>
+      <p>Submission is free. Abstracts stay private unless accepted and released by the scientific committee. Only organisers and assigned reviewers can view attachments.</p>
+    </section>
 
     {state !== 'open'
       ? <div className="message" role="status">
@@ -51,12 +46,8 @@ export default async function Page() {
       : !user
         ? <div className="plain-card cta-card">
             <h2>Before you submit</h2>
-            <ol className="step-list">
-              <li>Sign in with your email and password.</li>
-              <li>Register for the Kolleg (free, about 2 minutes).</li>
-              <li>Submit your abstract and track its review in your portal.</li>
-            </ol>
-            <Link className="app-button" href="/login?next=/submit">Sign in to continue</Link>
+            <Link className="app-button" href="/login?next=/submit">Sign in to submit</Link>
+            <p>Register for the Kolleg in your portal before submitting an abstract.</p>
           </div>
         : !registered
           ? <div className="plain-card cta-card">

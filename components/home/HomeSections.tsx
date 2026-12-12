@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {InstitutionLogo} from '@/components/InstitutionLogo';
 import {VenuePhoto} from '@/components/VenuePhoto';
 import {
-  ABOUT, AUDIENCE, CONFERENCE, CONTACT, HERO_IMAGE, INSTITUTIONS, PARTICIPATION_STEPS,
+  ABOUT, CONFERENCE, CONTACT, INSTITUTIONS, PARTICIPATION_STEPS,
   SUBTHEMES, SUBTHEMES_INTRO, VENUE
 } from '@/lib/site-content';
 import {getPublicationStatus} from '@/lib/publication-status';
@@ -13,27 +13,25 @@ import type {PublicStatus} from '@/lib/public-settings';
 export function Hero({status}: {status: PublicStatus}) {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="container hero-grid">
-      <div className="hero-figure">
-        <Image src={HERO_IMAGE.src} alt={HERO_IMAGE.alt} fill priority sizes="100vw" style={{objectPosition: HERO_IMAGE.position}} />
-        <div className="hero-title">
-          <p className="kicker">Humboldt Kolleg · Akure, Nigeria</p>
-          <h1 id="hero-title">{CONFERENCE.theme}</h1>
-        </div>
-      </div>
-      <div>
-        <ul className="hero-facts" aria-label="Key facts">
-          <li><span className="fact-label">Dates</span><span className="fact-value">{CONFERENCE.dates}</span></li>
-          <li><span className="fact-label">Venue</span><span className="fact-value">FUTA, Akure</span></li>
-          <li><span className="fact-label">Participation</span><span className="fact-value">Free</span></li>
+      <div className="hero-copy">
+        <h1 id="hero-title">{CONFERENCE.name}</h1>
+        <p className="hero-topic">Biodiversity, Climate Change and Food Security</p>
+        <ul className="hero-facts" aria-label="Conference details">
+          <li>{CONFERENCE.dates}</li>
+          <li>FUTA, Akure</li>
+          <li>{CONFERENCE.participation}</li>
         </ul>
-        <p>15 March is for arrival and the grant-writing workshop. The scientific conference runs from 16 to 18 March.</p>
         <div className="hero-ctas">
           {status.registrationOfficiallyOpen
-            ? <Link href="/register" className="btn btn-primary">Register now — free</Link>
+            ? <Link href="/register" className="btn btn-primary">Register Free</Link>
             : <Link href="/register" className="btn btn-primary">Registration information</Link>}
           <Link href="/submit" className="btn btn-secondary">Call for abstracts</Link>
-          <Link href="/programme" className="text-link">Programme and dates</Link>
+          <Link href="/programme" className="text-link">Programme</Link>
         </div>
+        <p className="hero-status">Arrival and grant-writing workshop on 15 March. Scientific conference from 16 to 18 March.</p>
+      </div>
+      <div className="hero-figure">
+        <Image src={VENUE.photo.src} alt={VENUE.photo.alt} fill priority sizes="(max-width: 860px) 100vw, 50vw" />
       </div>
     </div>
     <div className="container hero-hosts" aria-label="Host institution and sponsor">
@@ -47,26 +45,27 @@ export function Hero({status}: {status: PublicStatus}) {
   </section>;
 }
 
+export function Convener() {
+  return <div className="contact-card">
+    <p className="eyebrow-small">{CONTACT.role}</p>
+    <h3>{CONTACT.name}</h3>
+    <p>{CONTACT.department}<br />{CONTACT.institution}</p>
+    <p className="contact-email"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+    <a className="text-link" href={CONTACT.profile} target="_blank" rel="noopener noreferrer">Official FUTA staff profile<span className="sr-only"> (opens in a new tab)</span></a>
+  </div>;
+}
+
 export function About() {
   return <section id="about" className="section" aria-labelledby="about-title">
     <div className="container about-grid">
       <div>
-        <p className="kicker">Humboldt Kolleg 2027</p>
-        <h2 id="about-title">About the Kolleg</h2>
-        <p className="lead">{ABOUT.lead}</p>
-        {ABOUT.paragraphs.map(p => <p key={p.slice(0, 24)}>{p}</p>)}
-        <ul className="facts-list">
-          {ABOUT.facts.map(f => <li key={f.label}>
-            <span className="fact-big">{f.value}</span>
-            <span><span className="fact-big-label">{f.label}</span><span className="fact-big-detail">{f.detail}</span></span>
-          </li>)}
-        </ul>
+        <h1 id="about-title">About the Kolleg</h1>
+        <p className="lead">{CONFERENCE.theme}</p>
+        <dl className="detail-list">
+          {ABOUT.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}
+        </dl>
       </div>
-      <div className="audience-panel" role="group" aria-labelledby="audience-title">
-        <h3 id="audience-title">Who the Kolleg is for</h3>
-        <p>{AUDIENCE.intro}</p>
-        <ul className="audience-list">{AUDIENCE.groups.map(g => <li key={g}>{g}</li>)}</ul>
-      </div>
+      <Convener />
     </div>
   </section>;
 }
@@ -133,6 +132,7 @@ export function Venue() {
           <p className="kicker">Akure, Ondo State</p>
           <h2 id="venue-title">Venue and host institution</h2>
           <p>{VENUE.intro}</p>
+          <p>For travel and accommodation enquiries, contact the <a href={`mailto:${CONTACT.secretariatEmail}`}>conference secretariat</a>.</p>
           <dl className="venue-details">
             <div><dt>Host</dt><dd>{INSTITUTIONS.host.name}</dd></div>
             <div><dt>City</dt><dd>{CONFERENCE.city}</dd></div>
@@ -140,7 +140,6 @@ export function Venue() {
           </dl>
           <div className="action-row">
             <a className="btn btn-primary" href={VENUE.directions} target="_blank" rel="noopener noreferrer">Get directions<span className="sr-only"> (opens Google Maps in a new tab)</span></a>
-            <a className="btn btn-secondary" href={VENUE.locate} target="_blank" rel="noopener noreferrer">Locate FUTA<span className="sr-only"> (opens Google Maps in a new tab)</span></a>
           </div>
         </div>
         <figure className="venue-photo">
@@ -201,13 +200,7 @@ export function Contact() {
         <p>{CONTACT.intro}</p>
         <p><a href={`mailto:${CONTACT.secretariatEmail}`}>{CONTACT.secretariatEmail}</a></p>
       </div>
-      <div className="contact-card">
-        <p className="eyebrow-small">{CONTACT.role}</p>
-        <h3>{CONTACT.name}</h3>
-        <p>{CONTACT.department}<br />{CONTACT.institution}</p>
-        <p className="contact-email"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
-        <a className="btn btn-secondary" href={CONTACT.profile} target="_blank" rel="noopener noreferrer">Official FUTA staff profile<span className="sr-only"> (opens in a new tab)</span></a>
-      </div>
+      <Convener />
     </div>
   </section>;
 }

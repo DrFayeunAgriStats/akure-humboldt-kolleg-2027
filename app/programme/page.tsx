@@ -55,7 +55,8 @@ export default async function Page(){
       .select('id,title,description,starts_at,ends_at,session_type,room').eq('published',true).order('starts_at');
     sessions=r.data||[];
   }
-  return <Shell title="Programme" kicker="15–18 March 2027 · FUTA, Akure" intro="Monday 15 March is for arrival and the pre-conference workshop on grant writing. The three conference days run from Tuesday 16 to Thursday 18 March." wide>
+  return <Shell title="Programme" kicker="15–18 March 2027 · FUTA, Akure" wide>
+    {sessions.length === 0 && <p>Session times and speaker details will be published once confirmed.</p>}
     <section aria-labelledby="daily-programme">
       <h2 id="daily-programme">Daily programme</h2>
       <div className="app-grid">
@@ -69,6 +70,6 @@ export default async function Page(){
       <h2 id="session-schedule">Session schedule</h2>
       <p>All times are in West Africa Time (WAT).</p>
       <Schedule sessions={sessions} />
-    </section> : <p>Session times and speaker details will be published once confirmed.</p>}
+    </section> : null}
   </Shell>;
 }
