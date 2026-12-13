@@ -36,7 +36,7 @@ export const SUBTHEMES: readonly Subtheme[] = [
     credit: {author: 'Prof. Jonathan C. Onyekwelu'}
   },
   {
-    image: {src: '/images/subthemes/youth-tree-restoration.webp', alt: 'Young volunteers spreading leaf mulch around a newly planted tree'},
+    image: {src: '/images/subthemes/youth-tree-restoration-v2.webp', alt: 'Young volunteers spreading leaf mulch around a newly planted tree'},
     illustration: true,
     text: 'Share what young people are testing on farms, from mulching and mixed cropping to water-saving practices. This track also covers youth-led campaigns on soil conservation, habitat protection and climate adaptation.'
   },
@@ -46,7 +46,7 @@ export const SUBTHEMES: readonly Subtheme[] = [
     text: 'Document practices such as local seed selection, seasonal planting calendars or protection of useful trees. Studies may assess how these practices or other nature-based solutions protect biodiversity and help communities adapt to drought or flooding.'
   },
   {
-    image: {src: '/images/subthemes/farm-water-sampling.webp', alt: 'A field worker collecting a water sample, with goats across the water'},
+    image: {src: '/images/subthemes/farm-water-sampling-v2.webp', alt: 'A field worker collecting a water sample, with goats across the water'},
     illustration: true,
     text: 'Examine how drought, flooding or heat affects human, animal and environmental health through food systems. Examples include risks to food safety after floods, livestock diseases during drought and ways to protect access to nutritious food.'
   },
