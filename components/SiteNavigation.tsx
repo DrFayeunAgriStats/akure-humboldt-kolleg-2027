@@ -5,17 +5,17 @@ import {useEffect, useRef, useState} from 'react';
 import type {PublicationStatus} from '@/lib/publication-status';
 import {NexusMark} from './NexusMark';
 
-const NAV: {href: string; label: string; publication?: keyof PublicationStatus}[] = [
+const NAV: {href: string; label: string; publication?: keyof PublicationStatus; more?: boolean}[] = [
   {href: '/about', label: 'About'},
   {href: '/subthemes', label: 'Sub-themes'},
   {href: '/programme', label: 'Programme'},
-  {href: '/speakers', label: 'Speakers', publication: 'speakers'},
+  {href: '/speakers', label: 'Speakers', publication: 'speakers', more: true},
   {href: '/venue', label: 'Venue'},
-  {href: '/committees', label: 'Committees'},
-  {href: '/partners', label: 'Partners'},
+  {href: '/committees', label: 'Committees', more: true},
+  {href: '/partners', label: 'Partners', more: true},
   {href: '/participation', label: 'Participation'},
-  {href: '/contact', label: 'Contact'},
-  {href: '/abstracts', label: 'Abstract book', publication: 'abstracts'}
+  {href: '/contact', label: 'Contact', more: true},
+  {href: '/abstracts', label: 'Abstract book', publication: 'abstracts', more: true}
 ];
 
 export function SiteNavigation({publication}: {publication: PublicationStatus}) {
@@ -31,6 +31,8 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
   }, [open]);
   const current = (href: string) => !href.includes('#') && (pathname === href || pathname.startsWith(href + '/')) ? 'page' : undefined;
   const portalCurrent = pathname.startsWith('/dashboard') ? 'page' : undefined;
+  const links = NAV.filter(link => !link.publication || publication[link.publication]);
+  const moreLinks = links.filter(link => link.more);
 
   return <header className="site-header">
     <div className="container site-header-inner">
@@ -45,7 +47,22 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
       </button>
       <nav id="site-nav" aria-label="Main" className={'site-nav' + (open ? ' is-open' : '')}>
         <ul className="site-nav-links">
-          {NAV.filter(l => !l.publication || publication[l.publication]).map(l => <li key={l.href}><Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)}>{l.label}</Link></li>)}
+          {links.map(l => <li key={l.href} className={l.more ? 'nav-menu-only' : undefined}><Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)}>{l.label}</Link></li>)}
+          <li className="nav-more">
+            <details onBlur={e => {
+              if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+            }} onKeyDown={e => {
+              if (e.key !== 'Escape' || !e.currentTarget.open) return;
+              e.currentTarget.open = false;
+              e.currentTarget.querySelector('summary')?.focus();
+            }}>
+              <summary className={moreLinks.some(l => current(l.href)) ? 'nav-more-current' : undefined}>More</summary>
+              <ul>
+                {moreLinks.map(l => <li key={l.href}><Link href={l.href} aria-current={current(l.href)}
+                  onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>{l.label}</Link></li>)}
+              </ul>
+            </details>
+          </li>
         </ul>
         <div className="site-nav-actions">
           <Link href="/dashboard" className="nav-portal" aria-current={portalCurrent}>My portal</Link>
