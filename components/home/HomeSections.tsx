@@ -136,7 +136,7 @@ export function Venue() {
             <div><dt>Dates</dt><dd>{CONFERENCE.datesLong}</dd></div>
           </dl>
           <div className="action-row">
-            <a className="btn btn-primary" href={VENUE.directions} target="_blank" rel="noopener noreferrer">Get directions<span className="sr-only"> (opens Google Maps in a new tab)</span></a>
+            <a className="btn btn-primary" href={VENUE.googleMaps} target="_blank" rel="noopener noreferrer">Open in Google Maps<span className="sr-only"> (opens Google Maps in a new tab)</span></a>
             <a className="text-link" href={VENUE.gallery} target="_blank" rel="noopener noreferrer">See inside the auditorium<span className="sr-only"> (opens the GNext Initiative photo gallery in a new tab)</span></a>
           </div>
         </div>

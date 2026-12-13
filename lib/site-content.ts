@@ -53,7 +53,7 @@ export const PARTICIPATION_STEPS = [
 export const VENUE = {
   mapEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=5.1320%2C7.2970%2C5.1440%2C7.3060&layer=mapnik&marker=7.30134%2C5.13805',
   mapLarger: 'https://www.openstreetmap.org/?mlat=7.30134&mlon=5.13805#map=17/7.30134/5.13805',
-  directions: 'https://www.google.com/maps/dir/?api=1&destination=T.%20I.%20Francis%20Auditorium%2C%20FUTA&destination_place_id=ChIJraraDUqJRxARec0rQbVasow',
+  googleMaps: 'https://maps.app.goo.gl/LQiNScPbWt3H2Cv5A?g_st=ac',
   gallery: 'https://gnextinitiative.com/gallery',
   photo: {
     src: '/images/futa-new-main-gate.jpg',
