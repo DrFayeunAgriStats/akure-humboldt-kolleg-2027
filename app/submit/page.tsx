@@ -31,18 +31,20 @@ export default async function Page() {
       <p>Submission is free. Abstracts stay private unless accepted and released by the scientific committee. Only organisers and assigned reviewers can view attachments.</p>
     </section>
 
-    {state !== 'open'
-      ? <div className="message" role="status">
-          <strong>{state === 'deadline-passed' ? 'Abstract submission has closed.' : state === 'unavailable' ? 'Abstract submission is temporarily unavailable.' : 'Abstract submission is not open yet.'}</strong>{' '}
-          {state === 'closed' ? 'The call will open when the organising committee announces it.' : state === 'unavailable' ? 'Please try again shortly.' : 'Contact the organisers if you have a question.'}{' '}
-          <Link href="/">Conference homepage</Link>
-        </div>
-      : !user
-        ? <div className="plain-card cta-card">
-            <h2>Before you submit</h2>
-            <Link className="app-button" href="/login?next=/submit">Sign in to submit</Link>
-            <p>Use the same portal account when you register to attend.</p>
-          </div>
-        : <AbstractForm />}
+    {state === 'deadline-passed' && <p className="message" role="status">
+      <strong>Abstract submission has closed.</strong> Contact the organisers if you have a question.{' '}
+      <Link href="/">Conference homepage</Link>
+    </p>}
+    {state === 'unavailable' && <p className="message" role="status">
+      <strong>Abstract submission is temporarily unavailable.</strong> Please try again shortly.{' '}
+      <Link href="/">Conference homepage</Link>
+    </p>}
+    {state === 'open' && (user
+      ? <AbstractForm />
+      : <div className="plain-card cta-card">
+          <h2>Before you submit</h2>
+          <Link className="app-button" href="/login?next=/submit">Sign in to submit</Link>
+          <p>Use the same portal account when you register to attend.</p>
+        </div>)}
   </Shell>;
 }
