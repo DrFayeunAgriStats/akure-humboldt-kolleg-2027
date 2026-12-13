@@ -2,10 +2,10 @@ import {THEMES} from '@/lib/themes';
 import Image from 'next/image';
 import Link from 'next/link';
 import {InstitutionLogo} from '@/components/InstitutionLogo';
+import {RegistrationEligibility} from '@/components/RegistrationEligibility';
 import {VenuePhoto} from '@/components/VenuePhoto';
 import {
-  ABOUT, CONFERENCE, CONTACT, INSTITUTIONS, PARTICIPATION_STEPS,
-  SUBTHEMES, SUBTHEMES_INTRO, VENUE
+  ABOUT, CONFERENCE, CONTACT, INSTITUTIONS, SUBTHEMES, SUBTHEMES_INTRO, VENUE
 } from '@/lib/site-content';
 import {getPublicationStatus} from '@/lib/publication-status';
 import type {PublicStatus} from '@/lib/public-settings';
@@ -77,16 +77,26 @@ export async function Subthemes() {
         <p>{SUBTHEMES_INTRO}</p>
       </div>
       <ol className="theme-list-home">
-        {THEMES.map((title, index) => <li key={title} className="theme-item">
-          <div className="theme-image">
-            <Image {...SUBTHEMES[index].image} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
-          </div>
-          <div className="theme-copy">
-            <span className="theme-no">Track {String(index + 1).padStart(2, '0')}</span>
-            <h3>{title}</h3>
-            <p>{SUBTHEMES[index].text}</p>
-          </div>
-        </li>)}
+        {THEMES.map((title, index) => {
+          const {image, text, credit} = SUBTHEMES[index];
+          return <li key={title} className="theme-item">
+            <figure className="theme-photo">
+              <div className="theme-image">
+                <Image {...image} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 360px" />
+              </div>
+              {credit && <figcaption>
+                Photo by {credit.source
+                  ? <><a href={credit.source}>{credit.author}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized and cropped</>
+                  : credit.author}
+              </figcaption>}
+            </figure>
+            <div className="theme-copy">
+              <span className="theme-no">Track {String(index + 1).padStart(2, '0')}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>;
+        })}
       </ol>
       <div className="themes-cta">
         <Link href="/submit" className="btn btn-gold">Read the call for abstracts</Link>
@@ -102,20 +112,18 @@ export function Participation({status}: {status: PublicStatus}) {
       <div>
         <p className="kicker">Participation</p>
         <h2 id="participation-title">Registration and abstracts</h2>
-        <p>Participation is free. Sign in with your email to submit an abstract, register for the Kolleg or track your submission. Humboldtians may register without submitting an abstract.</p>
-        <ol className="steps">
-          {PARTICIPATION_STEPS.map(s => <li key={s.title}><div><strong>{s.title}</strong><span>{s.text}</span></div></li>)}
-        </ol>
+        <p>Participation is free. Create a portal account to submit an abstract, register or track your submission.</p>
+        <RegistrationEligibility />
       </div>
       <div className="participate-card">
         <h3>Current status</h3>
-        <p className="status-line"><b>Registration</b><span>{status.registration}</span></p>
+        <p className="status-line"><b>Registration portal</b><span>{status.registration}</span></p>
         <p className="status-line"><b>Call for abstracts</b><span>{status.abstracts}</span></p>
-        <p className="status-line"><b>Participation fee</b><span>None — fully sponsored</span></p>
         <div className="action-row">
-          <Link href="/register" className="btn btn-gold">{status.registrationOfficiallyOpen ? 'Register now' : 'Registration details'}</Link>
-          <Link href="/submit" className="btn btn-ghost-light">Abstract guidelines</Link>
+          <Link href="/register" className="btn btn-gold">{status.registrationOfficiallyOpen ? 'Register as a Humboldtian' : 'Registration details'}</Link>
+          <Link href="/submit" className="btn btn-ghost-light">Submit an abstract</Link>
         </div>
+        {status.registrationOfficiallyOpen && <p className="signin-line">Already submitted an abstract? <Link href="/register">Continue to registration</Link>.</p>}
         <p className="signin-line">Already registered? <Link href="/login?next=/dashboard">Sign in to your portal</Link>.</p>
       </div>
     </div>

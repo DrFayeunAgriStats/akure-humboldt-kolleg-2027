@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {RegistrationEligibility} from '@/components/RegistrationEligibility';
 import {Shell, TestModeNotice} from '@/components/Shell';
 import {RegisterForm} from './form';
 import {getSupabaseServer, currentUser} from '@/lib/supabase/server';
@@ -59,23 +60,28 @@ export default async function Page() {
           <p>Signed in as <strong>{user.email}</strong>. Your confirmation will be sent to this address.</p>
           {hasAbstract ? <RegisterForm /> : <>
             <section className="plain-card cta-card">
-              <h2>Submit an abstract first</h2>
-              <p>Use this account to submit your abstract, then return here to register.</p>
-              <Link className="app-button" href="/submit">Go to the call for abstracts</Link>
+              <h2>Registration eligibility</h2>
+              <RegistrationEligibility />
+              <div className="action-row">
+                <Link className="app-button" href="#humboldtian-registration">Register as a Humboldtian</Link>
+                <Link className="app-button app-btn-secondary" href="/submit">Submit an abstract</Link>
+              </div>
             </section>
-            <details className="plain-card">
-              <summary>I am a Humboldtian and want to register without an abstract</summary>
+            <section id="humboldtian-registration" aria-labelledby="humboldtian-registration-title" tabIndex={-1}>
+              <h2 id="humboldtian-registration-title">Humboldtian registration</h2>
               <RegisterForm humboldtianOnly />
-            </details>
+            </section>
           </>}
         </>
       : <div className="plain-card cta-card">
-          <h2>Start your registration</h2>
+          <h2>{testing ? 'Start a test registration' : 'Registration portal open'}</h2>
+          <RegistrationEligibility />
           <div className="action-row">
-            <Link className="app-button" href="/login?mode=create&next=/register">Create an account</Link>
-            <Link className="app-button app-btn-secondary" href="/login?next=/register">Sign in to register</Link>
+            <Link className="app-button" href="/login?next=/register">Register as a Humboldtian</Link>
+            <Link className="app-button app-btn-secondary" href="/submit">Submit an abstract</Link>
           </div>
-          <p>Use the same account to submit an abstract and register. Humboldtians may register without submitting an abstract.</p>
+          <p>Already submitted an abstract? <Link href="/login?next=/register">Sign in to complete registration</Link>.</p>
+          <p>New to the portal? <Link href="/login?mode=create&next=/register">Create an account</Link> first. After you sign in, complete the registration form to receive your confirmation and reference by email.</p>
           {settings.registration_deadline && <p className="help">Registration closes {formatDeadline(settings.registration_deadline)}.</p>}
         </div>)
 
