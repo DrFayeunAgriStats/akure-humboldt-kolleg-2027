@@ -19,7 +19,7 @@ export function Hero({status}: {status: PublicStatus}) {
         <h1 id="hero-title">Biodiversity, Climate Change and Food Security</h1>
         <ul className="hero-facts" aria-label="Conference details">
           <li>{CONFERENCE.dates}</li>
-          <li>FUTA, Akure</li>
+          <li><Link href="/venue">{CONFERENCE.venueShort}</Link></li>
           <li>{CONFERENCE.participation}</li>
         </ul>
         <div className="hero-ctas">
@@ -128,8 +128,7 @@ export function Venue() {
       <div className="venue-grid">
         <div>
           <p className="kicker">Akure, Ondo State</p>
-          <h2 id="venue-title">Venue and host institution</h2>
-          <p>{VENUE.intro}</p>
+          <h1 id="venue-title">{CONFERENCE.venueShort}</h1>
           <p>For travel and accommodation enquiries, contact the <a href={`mailto:${CONTACT.secretariatEmail}`}>conference secretariat</a>.</p>
           <dl className="venue-details">
             <div><dt>Host</dt><dd>{INSTITUTIONS.host.name}</dd></div>
@@ -138,10 +137,12 @@ export function Venue() {
           </dl>
           <div className="action-row">
             <a className="btn btn-primary" href={VENUE.directions} target="_blank" rel="noopener noreferrer">Get directions<span className="sr-only"> (opens Google Maps in a new tab)</span></a>
+            <a className="text-link" href={VENUE.gallery} target="_blank" rel="noopener noreferrer">See inside the auditorium<span className="sr-only"> (opens the GNext Initiative photo gallery in a new tab)</span></a>
           </div>
         </div>
         <figure className="venue-photo">
           <VenuePhoto src={VENUE.photo.src} alt={VENUE.photo.alt} />
+          <figcaption>FUTA main entrance gate</figcaption>
         </figure>
       </div>
       <div className="venue-landmark">
@@ -157,13 +158,12 @@ export function Venue() {
         </div>
       </div>
       <div className="map-block">
-        <h3 id="map-title">Find FUTA in Akure</h3>
-        <p className="muted">{VENUE.mapNote}</p>
+        <h2 id="map-title">Find the auditorium</h2>
         <div className="map-frame">
-          <iframe title="Interactive map showing the Federal University of Technology Akure campus area, Nigeria" src={VENUE.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <iframe title="Map showing T. I. Francis Auditorium at FUTA, Akure" src={VENUE.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
         <div className="map-meta">
-          <span>FUTA campus area · Akure, Ondo State, Nigeria · Map data © OpenStreetMap contributors</span>
+          <span>T. I. Francis Auditorium · Map data © OpenStreetMap contributors</span>
           <a href={VENUE.mapLarger} target="_blank" rel="noopener noreferrer">View larger map<span className="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>

@@ -333,6 +333,7 @@ details.plain-card > summary { cursor: pointer; }
 .hero h1 { max-width: 18ch; color: #fff; font-size: clamp(1.95rem, 5vw, 4.25rem); line-height: 1.1; margin: 0 0 .85rem; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .95rem; font-weight: 600; }
 .hero-facts li + li::before { content: "·"; margin-right: .65rem; color: var(--gold-200); }
+.hero-facts a { color: inherit; text-underline-offset: .2em; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .hero-ctas .btn { min-height: 48px; padding: .65rem 1rem; }
 .hero-ctas .text-link { color: #fff; }

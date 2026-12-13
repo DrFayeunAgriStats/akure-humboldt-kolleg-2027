@@ -1,10 +1,11 @@
+import {CONFERENCE} from '@/lib/site-content';
 import {Shell} from '@/components/Shell';
 import {getSupabaseServer,hasConfig} from '@/lib/supabase/server';
 import {Schedule} from './schedule';
 
 export const metadata={
  title:'Programme',
- description:'Scientific programme for FUTA Humboldt Kolleg, 2027, 15–18 March 2027 at FUTA, Akure.',
+ description: `Scientific programme for ${CONFERENCE.name}, ${CONFERENCE.dates} at ${CONFERENCE.venueShort}.`,
  alternates:{canonical:'/programme'}
 };
 export const dynamic='force-dynamic';
@@ -55,7 +56,7 @@ export default async function Page(){
       .select('id,title,description,starts_at,ends_at,session_type,room').eq('published',true).order('starts_at');
     sessions=r.data||[];
   }
-  return <Shell title="Programme" kicker="15–18 March 2027 · FUTA, Akure" wide>
+  return <Shell title="Programme" kicker={`${CONFERENCE.dates} · ${CONFERENCE.venueShort}`} wide>
     {sessions.length === 0 && <p>Session times and speaker details will be published once confirmed.</p>}
     <section aria-labelledby="daily-programme">
       <h2 id="daily-programme">Daily programme</h2>

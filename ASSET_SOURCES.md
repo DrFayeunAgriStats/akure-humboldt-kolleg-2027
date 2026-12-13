@@ -20,3 +20,5 @@ The client confirms **FUTA as host** and **the Alexander von Humboldt Foundation
 The external image URLs above keep a traceable link to each source, but hotlinked assets are vulnerable to removal or blocking. For production durability, the FUTA organisers should supply the actual approved original files, which can then be committed under `public/branding/` and `public/images/` with photographer attribution. The external links are used until authentic and cleared copies are available.
 
 For campus photography, use the organiser-supplied original images only. Do not substitute the removed 2021 Wikimedia gate photograph or any AI-generated composite. Preserve photographer credit and original files.
+
+The venue page links to the [GNext Initiative gallery](https://gnextinitiative.com/gallery), which includes a captioned interior photograph of T. I. Francis Auditorium. The gallery photographs remain on the source site.

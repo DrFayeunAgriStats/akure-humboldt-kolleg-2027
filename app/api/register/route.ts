@@ -1,3 +1,4 @@
+import {CONFERENCE} from '@/lib/site-content';
 import {NextRequest, NextResponse} from 'next/server';
 import {authorized, error, validText, emailSend} from '@/lib/api';
 import {getSupabaseServer} from '@/lib/supabase/server';
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
   const reference = registrationReference(r.data.serial_number, isTest);
   if (user.email) await emailSend(user.email,
     (isTest ? 'Test registration recorded — ' : 'Registration confirmed — ') + reference,
-    `<p>Thank you for registering for FUTA Humboldt Kolleg, 2027 (15–18 March 2027, FUTA, Akure).</p>
+    `<p>Thank you for registering for ${CONFERENCE.name} (${CONFERENCE.dates}, ${CONFERENCE.venueShort}).</p>
      <p>Your registration reference is <strong>${reference}</strong>. Participation is free.</p>` +
     (isTest ? '<p><strong>Pre-launch test record:</strong> this is not an official registration.</p>' : ''));
   if (process.env.ORGANISER_NOTIFICATION_EMAIL) await emailSend(process.env.ORGANISER_NOTIFICATION_EMAIL,
