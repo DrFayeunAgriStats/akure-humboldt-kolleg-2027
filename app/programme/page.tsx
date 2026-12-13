@@ -60,12 +60,16 @@ export default async function Page(){
     {sessions.length === 0 && <p>Session times and speaker details will be published once confirmed.</p>}
     <section aria-labelledby="daily-programme">
       <h2 id="daily-programme">Daily programme</h2>
-      <div className="app-grid">
+      <div className="app-grid programme-days">
         {programmeDays.map(day => <article key={day.date} className="plain-card">
           <h3>{day.date}</h3>
           <ul>{day.activities.map(activity => <li key={activity}>{activity}</li>)}</ul>
         </article>)}
       </div>
+      <aside className="plain-card" aria-labelledby="additional-arrangements">
+        <h3 id="additional-arrangements">Field excursion and departure</h3>
+        <p>A field excursion is planned. The organisers will confirm the excursion itinerary and departure arrangements in the full programme.</p>
+      </aside>
     </section>
     {sessions.length > 0 ? <section aria-labelledby="session-schedule">
       <h2 id="session-schedule">Session schedule</h2>

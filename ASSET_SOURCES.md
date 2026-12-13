@@ -13,10 +13,11 @@ The client confirms **FUTA as host** and **the Alexander von Humboldt Foundation
 | Rebuilt FUTA South Gate | Photographic slot with official news link; no false photograph | https://www.futa.edu.ng/news/1349-futa-south-gate-to-wear-new-look ; September 2026 university-affiliated post mirrored at https://www.schoolandcollegelistings.com/NG/Akure/300367729983809/Federal-University-of-Technology-Akure-%28FUTA%29 | Official article establishes works; the new physical gate image is still **not reliably identified or downloadable**. Do NOT use an older gate photograph or an unrelated rendering as the completed South Gate. |
 | Forest photographs by the conference convener | Homepage hero (`forest-tall-trunks-climbers.webp`) and Track 01 on the scientific sub-themes page (`forest-canopy-stand.webp`) | Original photographs taken by Prof. Jonathan C. Onyekwelu and supplied by the organisers (WhatsApp images, 1280×960). Converted to WebP for the web; not retouched. Location and species are not stated on the site because they were not supplied. | Credit the convener as photographer. Replaces the earlier AI concept artwork, which has been removed. |
 
-| Scientific sub-theme illustrations | Tracks 03–06 and 08, self-hosted in `public/images/subthemes/` | AI-generated editorial illustrations | Track 01 uses the convener’s canopy photograph. |
-| Preparing the Soil for planting | Track 02, `public/images/subthemes/soil-preparation-nigeria.webp` | [NiferO, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Preparing_the_Soil_for_planting.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized and converted to WebP. The card displays a crop. |
-| Farm 03 | Track 07, `public/images/subthemes/mixed-cropping.webp` | [Anniwinner, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Farm_03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized and converted to WebP. The card displays a crop. |
-| Urban Farmland | Track 09, `public/images/subthemes/urban-farmland-nigeria.webp` | [Stephanie cheks, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Urban_Farmland.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized and converted to WebP. The card displays a crop. |
+| Asset | Display | Source and provenance | Notes |
+|---|---|---|---|
+| Scientific sub-theme illustrations | Tracks 02–06, 08 and 09, self-hosted in `public/images/subthemes/` | Generated for the conference website | Cards identify each image as an AI-generated illustration. The school garden is inspired by Akure. |
+| Farm 03 | Track 07, `public/images/subthemes/mixed-cropping-cropped.webp` | [Anniwinner, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Farm_03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped to the plants and converted to WebP. |
+
 
 ## Publication note
 
@@ -24,4 +25,4 @@ The external image URLs above keep a traceable link to each source, but hotlinke
 
 For campus photography, use the organiser-supplied original images only. Do not substitute the removed 2021 Wikimedia gate photograph or any AI-generated composite. Preserve photographer credit and original files.
 
-The venue page links to the [GNext Initiative gallery](https://gnextinitiative.com/gallery), which includes a captioned interior photograph of T. I. Francis Auditorium. The gallery photographs remain on the source site.
+The venue page uses the FUTA gate and campus landmark photographs supplied by the organisers. An interior photograph of T. I. Francis Auditorium can be added once supplied for publication.

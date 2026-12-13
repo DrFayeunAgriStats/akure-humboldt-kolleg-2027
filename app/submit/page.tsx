@@ -1,3 +1,4 @@
+import {getPublicationStatus} from '@/lib/publication-status';
 import {ConferenceTimeline} from '@/components/ConferenceTimeline';
 import Link from 'next/link';
 import {Shell, TestModeNotice} from '@/components/Shell';
@@ -16,7 +17,7 @@ export default async function Page() {
   const settings = await getConferenceSettings();
   const testing = await participantTestMode(settings);
   const state = submissionState(settings);
-  const user = await currentUser();
+  const [user, publication] = await Promise.all([currentUser(), getPublicationStatus()]);
   return <Shell title="Call for abstracts" kicker="Nine scientific sub-themes"
     notice={<TestModeNotice show={testing && state === 'open'} />}>
     <ConferenceTimeline opensAt={settings.abstract_opens_at} deadline={settings.abstract_deadline} />
@@ -24,11 +25,14 @@ export default async function Page() {
       <h2 id="author-guidelines">Author guidelines</h2>
       <ul>
         <li>Choose one of the <Link href="/subthemes">nine scientific sub-themes</Link>.</li>
-        <li>Write up to 300 words. Enter the text or upload a PDF, DOC or DOCX file up to 2 MB.</li>
+        <li>Use a concise title. List all authors and their institutional affiliations, in presentation order, and identify the presenting or corresponding author.</li>
+        <li>Write the abstract in English, up to 300 words. State the objective, methods, main findings and implications. Enter the text in the portal or upload a PDF, DOC or DOCX file up to 2 MB. For blind review, remove names, affiliations and other identifying information from any uploaded copy.</li>
         <li>Enter keywords separated by commas and choose oral or poster presentation.</li>
         <li>Submit your abstract before registering to attend. Humboldtians may register without submitting an abstract.</li>
       </ul>
       <p>Submission is free. Abstracts stay private unless accepted and released by the scientific committee. Only organisers and assigned reviewers can view attachments.</p>
+      <p>Accepted abstracts cleared by the scientific committee will appear in the conference {publication.abstracts ? <Link href="/abstracts">abstract book</Link> : 'abstract book'} once released.</p>
+      <a className="btn btn-secondary" href="/downloads/kolleg-2027-abstract-template.docx" download>Download the abstract template (.docx)</a>
     </section>
 
     {state === 'deadline-passed' && <p className="message" role="status">
