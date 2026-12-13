@@ -11,6 +11,10 @@ const NAV: {href: string; label: string; publication?: keyof PublicationStatus}[
   {href: '/programme', label: 'Programme'},
   {href: '/speakers', label: 'Speakers', publication: 'speakers'},
   {href: '/venue', label: 'Venue'},
+  {href: '/committees', label: 'Committees'},
+  {href: '/partners', label: 'Partners'},
+  {href: '/participation', label: 'Participation'},
+  {href: '/contact', label: 'Contact'},
   {href: '/abstracts', label: 'Abstract book', publication: 'abstracts'}
 ];
 

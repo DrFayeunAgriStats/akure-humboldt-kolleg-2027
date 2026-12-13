@@ -39,12 +39,8 @@ export default function Page() {
       <h2>Photographs and video</h2>
       <p>We use photographs or video of you in conference communications only if you give separate, optional consent when registering.</p>
 
-      <h2>Pre-launch test records</h2>
-      <p>Use the LOC testing page before entering fictitious participant details. Entries made in test mode are
-        stored as test records. They are not official registrations or submissions, do not reserve a place and are
-        handled separately from official records. Ask the convener if you want a test record removed.</p>
-
       <h2>Retention and your choices</h2>
+      <p>The <a href="https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf">Nigeria Data Protection Act 2023</a> sets out rights concerning your personal data. You can contact the convener about how we handle your information or raise a concern with the <a href="https://ndpc.gov.ng/">Nigeria Data Protection Commission</a>.</p>
       <p>Registration and abstract information is kept for as long as needed to organise the Kolleg and its follow-up
         reporting, then deleted or anonymised as decided by the organising committee. You can ask to see, correct or
         delete your information by emailing the convener.</p>

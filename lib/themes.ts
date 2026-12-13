@@ -5,7 +5,7 @@ export const THEMES = [
   "One Health approaches and food security under climate change",
   "Emerging technologies and innovations for the biodiversity–climate–food nexus",
   "Application of artificial intelligence and geo-informatics in food production, climate change and natural resources management",
-  "Integrated farming and agroforestry systems in production; utilization and domestication of lesser-known wild edible plant and animal species",
+  "Integrated farming and agroforestry systems in production, utilization and domestication of lesser-known wild edible plant and animal species",
   "Biotechnology, novel breeding techniques, and modern food processing along the agro-value chain",
   "Urban environmental sustainability, climate change and edible landscapes"
 ] as const;
