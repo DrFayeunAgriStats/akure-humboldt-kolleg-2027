@@ -15,7 +15,7 @@ The client confirms **FUTA as host** and **the Alexander von Humboldt Foundation
 
 | Asset | Display | Source and provenance | Notes |
 |---|---|---|---|
-| Scientific sub-theme illustrations | Tracks 02–06, 08 and 09, self-hosted in `public/images/subthemes/` | Generated for the conference website | Cards identify each image as an AI-generated illustration. The school garden is inspired by Akure. |
+| Scientific sub-theme illustrations | Tracks 02–06, 08 and 09, self-hosted in `public/images/subthemes/` | Generated for the conference website | Cards identify each image as an AI-generated illustration. The urban illustration shows an Akure-inspired school garden with shade trees and edible beds. The youth, traditional knowledge and mapping illustrations feature tree restoration, agroforestry and forest monitoring. |
 | Farm 03 | Track 07, `public/images/subthemes/mixed-cropping-cropped.webp` | [Anniwinner, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Farm_03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped to the plants and converted to WebP. |
 
 
