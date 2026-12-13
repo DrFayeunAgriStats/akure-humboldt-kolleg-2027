@@ -330,7 +330,8 @@ details.plain-card > summary { cursor: pointer; }
 .hero-photo { object-fit: cover; object-position: 62% 50%; z-index: -2; }
 .hero-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #081a14f5 8%, #081a14e6 43%, #081a1460 78%, #081a1430); }
 .hero-copy { padding: clamp(1.25rem, 5vw, 4.5rem) clamp(.25rem, 3vw, 2rem); }
-.hero h1 { max-width: 18ch; color: #fff; font-size: clamp(1.95rem, 5vw, 4.25rem); line-height: 1.1; margin: 0 0 .85rem; }
+.hero-theme-label { color: var(--gold-200); margin: 0 0 .5rem; font-weight: 700; }
+.hero h1 { max-width: 34ch; color: #fff; font-size: clamp(1.55rem, 3.75vw, 3.35rem); line-height: 1.15; margin: 0 0 .85rem; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .95rem; font-weight: 600; }
 .hero-facts li + li::before { content: "·"; margin-right: .65rem; color: var(--gold-200); }
 .hero-facts a { color: inherit; text-underline-offset: .2em; }
