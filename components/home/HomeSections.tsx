@@ -30,7 +30,6 @@ export function Hero({status}: {status: PublicStatus}) {
           <Link href="/submit" className="btn btn-ghost-light">Call for abstracts</Link>
           <Link href="/programme" className="text-link">Programme</Link>
         </div>
-        <p className="hero-status">Arrival and grant-writing workshop on 15 March. Scientific conference from 16 to 18 March.</p>
       </div>
     </div>
     <div className="container hero-hosts" aria-label="Host institution and sponsor">

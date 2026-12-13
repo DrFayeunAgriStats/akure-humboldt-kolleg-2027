@@ -338,7 +338,6 @@ details.plain-card > summary { cursor: pointer; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .hero-ctas .btn { min-height: 48px; padding: .65rem 1rem; }
 .hero-ctas .text-link { color: #fff; }
-.hero-status { margin: .8rem 0 0; font-size: .9rem; color: #f0f5f0; max-width: 52ch; }
 .hero-hosts { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding-top: 1.5rem; padding-bottom: 1.75rem; border-top: 1px solid var(--line-soft); }
 .host-item { display: flex; align-items: center; gap: .9rem; text-decoration: none; color: var(--ink); }
 .host-item:hover { color: var(--forest-900); }
