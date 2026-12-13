@@ -16,7 +16,8 @@ export function Hero({status}: {status: PublicStatus}) {
       <Image className="hero-photo" src="/images/forest/forest-tall-trunks-climbers.webp"
         alt="" fill priority sizes="(max-width: 1160px) 100vw, 1160px" />
       <div className="hero-copy">
-        <h1 id="hero-title">Biodiversity, Climate Change and Food Security</h1>
+        <p className="hero-theme-label">Theme</p>
+        <h1 id="hero-title">{CONFERENCE.theme}</h1>
         <ul className="hero-facts" aria-label="Conference details">
           <li>{CONFERENCE.dates}</li>
           <li><Link href="/venue">{CONFERENCE.venueShort}</Link></li>
