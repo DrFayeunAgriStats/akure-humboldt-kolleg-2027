@@ -348,6 +348,8 @@ details.plain-card > summary { cursor: pointer; }
 .hero-hosts .inst-logo-fallback { height: 52px; min-width: 52px; }
 @media (max-width: 600px) {
   .hero-banner::before { background: linear-gradient(180deg, #081a14bf, #081a14e6 65%, #081a14f5); }
+  .hero-copy { padding-block: 1rem; }
+  .hero h1 { font-size: clamp(1.4rem, 5.3vw, 1.95rem); }
   .hero-ctas .btn-gold { flex-basis: 100%; }
   .hero-facts { font-size: .875rem; gap: .3rem .5rem; }
   .hero-facts li + li::before { margin-right: .5rem; }
