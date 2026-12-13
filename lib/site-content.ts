@@ -7,8 +7,8 @@ export const CONFERENCE = {
   theme: 'Intersection of Biodiversity Conservation, Climate Change and Food Security: the role of science, innovation and community engagement',
   dates: '15–18 March 2027',
   datesLong: 'Monday 15 – Thursday 18 March 2027',
-  venue: 'Federal University of Technology, Akure (FUTA)',
-  venueShort: 'FUTA, Akure, Nigeria',
+  venue: 'T. I. Francis Auditorium, Federal University of Technology, Akure',
+  venueShort: 'T. I. Francis Auditorium, FUTA',
   city: 'Akure, Ondo State, Nigeria',
   participation: 'Free participation'
 } as const;
@@ -51,11 +51,10 @@ export const PARTICIPATION_STEPS = [
 ] as const;
 
 export const VENUE = {
-  intro: 'FUTA is the host institution for the Kolleg in Akure, Ondo State, south-western Nigeria.',
-  mapNote: 'The map shows the FUTA campus area in Akure.',
-  mapEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=5.1185%2C7.2960%2C5.1505%2C7.3122&layer=mapnik&marker=7.30409%2C5.13146',
-  mapLarger: 'https://www.openstreetmap.org/?mlat=7.30409&mlon=5.13146#map=15/7.30409/5.13146',
-  directions: 'https://www.google.com/maps/dir/?api=1&destination=Federal%20University%20of%20Technology%20Akure%2C%20Nigeria',
+  mapEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=5.1320%2C7.2970%2C5.1440%2C7.3060&layer=mapnik&marker=7.30134%2C5.13805',
+  mapLarger: 'https://www.openstreetmap.org/?mlat=7.30134&mlon=5.13805#map=17/7.30134/5.13805',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=T.%20I.%20Francis%20Auditorium%2C%20FUTA&destination_place_id=ChIJraraDUqJRxARec0rQbVasow',
+  gallery: 'https://gnextinitiative.com/gallery',
   photo: {
     src: '/images/futa-new-main-gate.jpg',
     alt: 'New main entrance gate of the Federal University of Technology, Akure',

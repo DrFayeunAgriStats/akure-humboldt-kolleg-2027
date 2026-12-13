@@ -40,7 +40,7 @@ export function acceptanceLetter(details: AcceptanceDetails): Promise<Buffer> {
     pdf.font('Letter Masthead').fontSize(25).text(CONFERENCE.name, left, 96, centre);
     pdf.font('Letter Body').fontSize(11).fillColor(green).text('Local Organising Committee', centre);
     pdf.moveDown(0.35).fillColor('#000000').fontSize(10)
-      .text(`${CONFERENCE.dates}  |  Federal University of Technology, Akure, Nigeria`, centre);
+      .text(`${CONFERENCE.dates}  |  ${CONFERENCE.venueShort}`, centre);
     pdf.moveDown(0.35).text(CONFERENCE.theme, centre);
     const headerRule = pdf.y + 10;
     pdf.strokeColor(gold).lineWidth(1).moveTo(left, headerRule).lineTo(right, headerRule).stroke();
@@ -66,7 +66,7 @@ export function acceptanceLetter(details: AcceptanceDetails): Promise<Buffer> {
     pdf.font('Letter Body').fontSize(compact ? 9 : 11);
     const paragraphs = [
       `Dear ${author},`,
-      `On behalf of the Local Organising Committee, I am pleased to confirm that your abstract, “${title}”, has been accepted following peer review for presentation at FUTA Humboldt Kolleg, 2027. The event will take place from 15 to 18 March 2027 at the Federal University of Technology, Akure, Nigeria.`,
+      `On behalf of the Local Organising Committee, I am pleased to confirm that your abstract, “${title}”, has been accepted following peer review for presentation at FUTA Humboldt Kolleg, 2027. The event will take place from 15 to 18 March 2027 at ${CONFERENCE.venue}, Nigeria.`,
       'Monday, 15 March is reserved for arrival and the pre-conference workshop on grant writing. The three-day conference programme runs from Tuesday, 16 March to Thursday, 18 March.',
       'The secretariat will share your presentation format, schedule and instructions once they are confirmed. Participation is free.',
       'For questions about your presentation, please email the conference secretariat and quote your abstract reference.',
