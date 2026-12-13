@@ -36,12 +36,12 @@ export const SUBTHEMES: readonly Subtheme[] = [
     credit: {author: 'Prof. Jonathan C. Onyekwelu'}
   },
   {
-    image: {src: '/images/subthemes/youth-mulching.webp', alt: 'Young adults spreading dry grass mulch around vegetable seedlings'},
+    image: {src: '/images/subthemes/youth-tree-restoration.webp', alt: 'Young volunteers spreading leaf mulch around a newly planted tree'},
     illustration: true,
     text: 'Share what young people are testing on farms, from mulching and mixed cropping to water-saving practices. This track also covers youth-led campaigns on soil conservation, habitat protection and climate adaptation.'
   },
   {
-    image: {src: '/images/subthemes/seed-stewardship.webp', alt: 'Two people sorting locally saved seed into trays'},
+    image: {src: '/images/subthemes/traditional-agroforestry.webp', alt: 'Two people examining foliage beneath a mature tree in a layered agroforestry plot'},
     illustration: true,
     text: 'Document practices such as local seed selection, seasonal planting calendars or protection of useful trees. Studies may assess how these practices or other nature-based solutions protect biodiversity and help communities adapt to drought or flooding.'
   },
@@ -56,7 +56,7 @@ export const SUBTHEMES: readonly Subtheme[] = [
     text: 'Present emerging tools such as low-cost soil sensors, acoustic wildlife monitors or water-efficient irrigation. Report what the technology measures or improves, and what it costs to use in the field.'
   },
   {
-    image: {src: '/images/subthemes/gis-field-mapping.webp', alt: 'A researcher checking a digital field map overlooking farmland'},
+    image: {src: '/images/subthemes/forest-canopy-mapping.webp', alt: 'A researcher checking a forest canopy map at the edge of a woodland corridor'},
     illustration: true,
     text: 'Use machine learning, GIS or remote sensing to forecast yields, map drought exposure or track forest loss. Studies can test how well predictions and maps match observations on the ground.'
   },
@@ -71,7 +71,7 @@ export const SUBTHEMES: readonly Subtheme[] = [
     text: 'Report advances in breeding for heat tolerance or nutrition, producing clean planting material through tissue culture, or processing foods to improve their shelf life and value.'
   },
   {
-    image: {src: '/images/subthemes/urban-school-garden.webp', alt: 'Vegetable beds in a school garden with southwestern Nigerian rooftops in the distance'},
+    image: {src: '/images/subthemes/urban-edible-canopy.webp', alt: 'A tree-shaded school garden with small edible beds and Akure-inspired rooftops in the distance'},
     illustration: true,
     text: 'Can school gardens, fruit trees or market gardens improve food access in cities? Studies can also measure their effects on shade, stormwater runoff or urban biodiversity.'
   }
