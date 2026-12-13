@@ -1,5 +1,4 @@
-// Approved public conference content (carried over verbatim from the previously
-// published homepage). Edit here, not in components, so wording stays consistent.
+// Public conference content shared across pages.
 
 export const CONFERENCE = {
   name: 'FUTA Humboldt Kolleg, 2027',
@@ -20,35 +19,56 @@ export const ABOUT = [
 ] as const;
 
 export const SUBTHEMES_INTRO =
-  'Explore the nine research tracks on biodiversity, climate change and food security.';
+  'Choose the track that best fits your abstract. The examples below show the kinds of work each track covers.';
 
-export const SUBTHEMES = [
+type Subtheme = {
+  image: {src: string; alt: string};
+  text: string;
+  credit?: {author: string; source?: string};
+};
+
+export const SUBTHEMES: readonly Subtheme[] = [
   {
     image: {src: '/images/forest/forest-canopy-stand.webp', alt: 'Tall forest trees seen from beneath the canopy'},
-    text: 'This track welcomes research on managing land, water and forests under climate stress to protect biodiversity and sustain food production.'},
+    text: 'How do changing rainfall and land use affect crop yields, water availability and biodiversity? Studies can also assess land, water or forest management practices that sustain food production under climate stress.',
+    credit: {author: 'Prof. Jonathan C. Onyekwelu'}
+  },
   {
-    image: {src: '/images/subthemes/youth-agroecology.webp', alt: 'Young growers examining crops together on a demonstration farm'},
-    text: 'Creating space for emerging leaders, youth-driven climate solutions and transformative advocacy.'},
+    image: {src: '/images/subthemes/soil-preparation-nigeria.webp', alt: 'A young farmer preparing soil with a hoe in Nigeria'},
+    text: 'Share what young people are testing on farms, from mulching and mixed cropping to water-saving practices. This track also covers youth-led campaigns on soil conservation, habitat protection and climate adaptation.',
+    credit: {author: 'NiferO', source: 'https://commons.wikimedia.org/wiki/File:Preparing_the_Soil_for_planting.jpg'}
+  },
   {
     image: {src: '/images/subthemes/agroforestry.webp', alt: 'A farmer tending crops under the shade of tall trees'},
-    text: 'Connecting place-based knowledge and nature-positive approaches with scientific evidence.'},
+    text: 'Document practices such as local seed selection, seasonal planting calendars or protection of useful trees. Studies may assess how these practices or other nature-based solutions protect biodiversity and help communities adapt to drought or flooding.'
+  },
   {
     image: {src: '/images/subthemes/one-health.webp', alt: 'Field workers observing goats and crops on a mixed farm'},
-    text: 'Investigating how people, ecosystems, health and food systems influence one another.'},
+    text: 'Examine how drought, flooding or heat affects human, animal and environmental health through food systems. Examples include risks to food safety after floods, livestock diseases during drought and ways to protect access to nutritious food.'
+  },
   {
     image: {src: '/images/subthemes/precision-agriculture.webp', alt: 'A researcher with a field tablet and a survey drone above crop rows'},
-    text: 'Exploring digital tools, data science and new technologies in service of sustainable solutions.'},
-  {image: {src: '/images/subthemes/ai-geo-informatics.webp', alt: 'A researcher holding a crop map on a tablet as a drone surveys a maize field'}, text: 'Using AI and spatial data to support food production, climate analysis and natural resource management.'},
-  {image: {src: '/images/subthemes/integrated-agroforestry.webp', alt: 'A farmer inspecting crops beneath trees on a mixed farm with goats'}, text: 'Integrating crops, trees and animals and exploring the use of lesser-known edible species.'},
-  {image: {src: '/images/subthemes/agricultural-biotechnology.webp', alt: 'A crop scientist examining seed samples in a laboratory beside food-processing equipment'}, text: 'Applying advances in breeding, biotechnology and food processing across agricultural value chains.'},
-  {image: {src: '/images/subthemes/urban-edible-landscapes.webp', alt: 'Raised beds of leafy vegetables and fruit trees in an urban garden'}, text: 'Exploring how edible landscapes and urban food production can support climate resilience.'}
-] as const;
-
-export const PARTICIPATION_STEPS = [
-  {title: 'Submit an abstract', text: 'Up to 300 words under one of the nine sub-themes'},
-  {title: 'Register to attend', text: 'Submit your abstract first, or register directly if you are a Humboldtian'},
-  {title: 'Track your submission', text: 'Review updates through a private author portal'}
-] as const;
+    text: 'Present emerging tools such as low-cost soil sensors, acoustic wildlife monitors or water-efficient irrigation. Report what the technology measures or improves, and what it costs to use in the field.'
+  },
+  {
+    image: {src: '/images/subthemes/ai-geo-informatics.webp', alt: 'A researcher holding a crop map on a tablet as a drone surveys a maize field'},
+    text: 'Use machine learning, GIS or remote sensing to forecast yields, map drought exposure or track forest loss. Studies can test how well predictions and maps match observations on the ground.'
+  },
+  {
+    image: {src: '/images/subthemes/mixed-cropping.webp', alt: 'Groundnut and amaranth growing alongside moringa in a mixed-crop field'},
+    text: 'Assess how combinations of crops, livestock and trees affect yields, soil fertility or farm incomes. This track also covers the use and domestication of lesser-known wild edible plants and animals.',
+    credit: {author: 'Anniwinner', source: 'https://commons.wikimedia.org/wiki/File:Farm_03.jpg'}
+  },
+  {
+    image: {src: '/images/subthemes/agricultural-biotechnology.webp', alt: 'A crop scientist examining seed samples in a laboratory beside food-processing equipment'},
+    text: 'Report advances in breeding for heat tolerance or nutrition, producing clean planting material through tissue culture, or processing foods to improve their shelf life and value.'
+  },
+  {
+    image: {src: '/images/subthemes/urban-farmland-nigeria.webp', alt: 'Vegetable plots near a built-up area in Nigeria'},
+    text: 'Can school gardens, fruit trees or market gardens improve food access in cities? Studies can also measure their effects on shade, stormwater runoff or urban biodiversity.',
+    credit: {author: 'Stephanie cheks', source: 'https://commons.wikimedia.org/wiki/File:Urban_Farmland.jpg'}
+  }
+];
 
 export const VENUE = {
   mapEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=5.1320%2C7.2970%2C5.1440%2C7.3060&layer=mapnik&marker=7.30134%2C5.13805',
