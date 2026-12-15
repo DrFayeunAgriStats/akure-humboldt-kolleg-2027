@@ -20,7 +20,7 @@ export default async function Page() {
   const [user, publication] = await Promise.all([currentUser(), getPublicationStatus()]);
   return <Shell title="Call for abstracts" kicker="Nine scientific sub-themes"
     notice={<TestModeNotice show={testing && state === 'open'} />}>
-    <ConferenceTimeline opensAt={settings.abstract_opens_at} deadline={settings.abstract_deadline} />
+    <ConferenceTimeline settings={settings} />
     <section className="plain-card guidelines" aria-labelledby="author-guidelines">
       <h2 id="author-guidelines">Author guidelines</h2>
       <ul>

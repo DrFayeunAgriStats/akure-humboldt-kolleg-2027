@@ -17,7 +17,7 @@ export default async function HomePage() {
     <main id="main" className="home" tabIndex={-1}>
       <Hero status={status} />
       <div className="container conference-timeline">
-        <ConferenceTimeline opensAt={settings.abstract_opens_at} deadline={settings.abstract_deadline} compact />
+        <ConferenceTimeline settings={settings} compact />
       </div>
       <Welcome />
       <Contact />
