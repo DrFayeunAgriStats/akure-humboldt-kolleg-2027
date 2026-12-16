@@ -60,7 +60,10 @@ export default async function Page(){
     <div className="plain-card">
       <h3>Conference content administration</h3>
       <p>Organisers can manage the public programme and speakers without developer access.</p>
-      <Link href="/dashboard/organiser/programme" className="app-button">Manage sessions & speakers ↗</Link>
+      <div className="action-row">
+        <Link href="/dashboard/organiser/programme" className="app-button">Manage sessions & speakers ↗</Link>
+        <Link href="/dashboard/organiser/pre-conference" className="app-button app-btn-secondary">Review workshop applications</Link>
+      </div>
     </div>
     <OrganiserPanel registrations={regs.data||[]} abstracts={papers}
       reports={reports} assignmentCounts={assignmentCounts}/>

@@ -36,6 +36,7 @@ export default async function Page() {
 
   return <Shell title="Registration" kicker="15–18 March 2027 · Free participation"
     notice={<TestModeNotice show={testing && state === 'open'} />}>
+    <p>Interested in the pre-conference proposal-writing workshop? <Link href="/pre-conference">Apply separately for a workshop place</Link>.</p>
 
     {existing ? <section className="plain-card summary-card" aria-labelledby="reg-summary">
       <span className="eyebrow-small">{existing.is_demo ? 'TEST REGISTRATION' : 'YOUR REGISTRATION'}</span>

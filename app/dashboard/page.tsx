@@ -20,8 +20,9 @@ export default async function Page() {
   if (!user) return <Shell title="My portal" kicker="Private account">
     <div className="plain-card cta-card">
       <h2>Sign in to your portal</h2>
-      <p>View your registration, submit abstracts and follow their review status.</p>
+      <p>View your registration, submit abstracts or apply for the pre-conference workshop.</p>
       <Link className="app-button" href="/login?next=/dashboard">Sign in</Link>
+      <p className="signin-line"><Link href="/pre-conference">Apply for the pre-conference workshop</Link></p>
     </div>
   </Shell>;
 
@@ -55,6 +56,12 @@ export default async function Page() {
         <h2 id="card-abs">{subs?.length || 0} submitted</h2>
         <p>Abstracts of up to 300 words under one of the nine sub-themes.</p>
         <Link href="/submit">Submit an abstract</Link>
+      </section>
+      <section className="plain-card" aria-labelledby="card-workshop">
+        <span className="eyebrow-small">PRE-CONFERENCE</span>
+        <h2 id="card-workshop">Proposal-writing workshop</h2>
+        <p>Apply for a free place or check your application status.</p>
+        <Link className="app-button" href="/pre-conference">Workshop application</Link>
       </section>
       <section className="plain-card" aria-labelledby="card-fee">
         <span className="eyebrow-small">PARTICIPATION</span>

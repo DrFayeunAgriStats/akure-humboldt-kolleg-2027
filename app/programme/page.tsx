@@ -1,6 +1,8 @@
 import {CONFERENCE} from '@/lib/site-content';
+import Link from 'next/link';
 import {Shell} from '@/components/Shell';
 import {getSupabaseServer,hasConfig} from '@/lib/supabase/server';
+import {WORKSHOP_DATE, WORKSHOP_PLACES} from '@/lib/workshop';
 import {Schedule} from './schedule';
 
 export const metadata={
@@ -15,7 +17,7 @@ const programmeDays = [
     date: 'Monday, 15 March 2027',
     activities: [
       'Arrival and registration',
-      'Hands-on pre-conference training in writing quality research proposals for early-career scientists and graduate students',
+      'Hands-on pre-conference workshop on writing research proposals for selected early-career researchers and final-stage PhD candidates',
       'Scientific exhibition and interaction with stakeholders'
     ]
   },
@@ -58,6 +60,11 @@ export default async function Page(){
   }
   return <Shell title="Programme" kicker={`${CONFERENCE.dates} · ${CONFERENCE.venueShort}`} wide>
     {sessions.length === 0 && <p>Session times and speaker details will be published once confirmed.</p>}
+    <section className="plain-card" aria-labelledby="workshop-application-link">
+      <h2 id="workshop-application-link">Pre-conference proposal-writing workshop</h2>
+      <p>{WORKSHOP_DATE}. Participation is free for the {WORKSHOP_PLACES} applicants selected by the organising committee.</p>
+      <Link className="app-button" href="/pre-conference">Apply for the pre-conference workshop</Link>
+    </section>
     <section aria-labelledby="daily-programme">
       <h2 id="daily-programme">Daily programme</h2>
       <div className="app-grid programme-days">

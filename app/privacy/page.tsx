@@ -22,6 +22,7 @@ export default function Page() {
       <ul>
         <li><strong>Sign-in:</strong> your email address identifies your account. You sign in with a password.</li>
         <li><strong>Registration:</strong> name, institution, country, delegate category and your answers about Humboldt status and participation. City and phone number are optional.</li>
+        <li><strong>Workshop applications:</strong> name, account email, institution, PhD status, award date if applicable and your reason for applying.</li>
         <li><strong>Abstracts:</strong> title, authors, institution, abstract text, keywords, presentation preference and any attachment you upload.</li>
         <li><strong>Peer review:</strong> reviewers' scores and comments on the abstracts assigned to them.</li>
       </ul>
@@ -29,8 +30,8 @@ export default function Page() {
 
       <h2>Who can see it</h2>
       <ul>
-        <li>You can see your own registration and abstracts in your portal.</li>
-        <li>Authorised organisers can see registrations, abstracts and reviews in order to run the Kolleg.</li>
+        <li>You can see your registration, abstracts and workshop application status in your portal.</li>
+        <li>Authorised organisers can see workshop applications to select participants and can see registrations, abstracts and reviews to run the Kolleg.</li>
         <li>Reviewers see only the abstracts assigned to them, without author names, and the attachments for those abstracts.</li>
         <li>Attachments are stored privately and are opened through short-lived secure links.</li>
         <li>An abstract is published in the public abstract book only if it is accepted and the committee releases it.</li>
@@ -41,7 +42,7 @@ export default function Page() {
 
       <h2>Retention and your choices</h2>
       <p>The <a href="https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf">Nigeria Data Protection Act 2023</a> sets out rights concerning your personal data. You can contact the convener about how we handle your information or raise a concern with the <a href="https://ndpc.gov.ng/">Nigeria Data Protection Commission</a>.</p>
-      <p>Registration and abstract information is kept for as long as needed to organise the Kolleg and its follow-up
+      <p>Registration, workshop application and abstract information is kept for as long as needed to organise the Kolleg and its follow-up
         reporting, then deleted or anonymised as decided by the organising committee. You can ask to see, correct or
         delete your information by emailing the convener.</p>
 
