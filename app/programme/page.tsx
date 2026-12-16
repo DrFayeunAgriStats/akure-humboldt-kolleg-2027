@@ -14,14 +14,6 @@ export const dynamic='force-dynamic';
 
 const programmeDays = [
   {
-    date: 'Monday, 15 March 2027',
-    activities: [
-      'Arrival and registration',
-      'Hands-on pre-conference workshop on writing research proposals for selected early-career researchers and final-stage PhD candidates',
-      'Scientific exhibition and interaction with stakeholders'
-    ]
-  },
-  {
     date: 'Tuesday, 16 March 2027',
     activities: [
       'Opening ceremony',
