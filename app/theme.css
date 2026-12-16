@@ -110,11 +110,14 @@ main:focus { outline: none; }
 /* ---------- Header ---------- */
 .site-header { position: sticky; top: 0; z-index: 100; background: rgba(255, 253, 248, .96); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line-soft); }
 .site-header-inner { display: flex; align-items: center; gap: 1rem; min-height: var(--header-h); max-width: 1440px; }
-.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--forest-900); margin-right: auto; min-width: 0; }
+.site-branding { display: flex; gap: .75rem; align-items: center; min-width: 0; margin-right: auto; }
+.site-sponsor { display: flex; flex: none; align-items: center; }
+.site-sponsor .inst-logo { display: block; width: clamp(108px, 31vw, 150px); height: auto; border-radius: 4px; }
+.site-sponsor .inst-logo-fallback { padding: .45rem; font-weight: 700; }
+.brand { text-decoration: none; color: var(--forest-900); min-width: 0; }
 .brand:hover { color: var(--forest-900); }
-.brand-mark { color: var(--forest-700); flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-.brand-name { font: 600 1.12rem/1.15 var(--font-serif); color: var(--forest-900); white-space: nowrap; }
+.brand-name { font: 600 1.12rem/1.15 var(--font-serif); color: var(--forest-900); }
 .brand-year { color: var(--gold-700); }
 .brand-meta { font-size: .78rem; color: var(--muted); letter-spacing: .02em; margin-top: 2px; }
 .site-nav { display: flex; align-items: center; gap: 1rem; }
@@ -138,7 +141,7 @@ main:focus { outline: none; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bars::before { top: 0; transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bars::after { top: 0; transform: rotate(-45deg); }
 @media (min-width: 1280px) {
-  .brand { flex-shrink: 0; }
+  .site-nav { flex-shrink: 0; }
   .nav-menu-only { display: none; }
   .nav-more { display: block; }
   .site-nav { gap: .75rem; }
@@ -160,7 +163,7 @@ main:focus { outline: none; }
   .site-nav-actions .btn { min-height: 48px; }
   .nav-portal { padding: .8rem .5rem; }
 }
-@media (max-width: 420px) { .brand-meta { display: none; } .brand-name { font-size: 1.02rem; } }
+@media (max-width: 600px) { .brand-meta { display: none; } .brand-name { font-size: 1rem; } }
 
 /* ---------- Page head (inner pages) ---------- */
 .page-head { background: var(--paper); border-bottom: 1px solid var(--line-soft); padding: clamp(2.25rem, 5vw, 3.5rem) 0 clamp(1.75rem, 4vw, 2.5rem); position: relative; }
@@ -307,8 +310,9 @@ details.plain-card > summary { cursor: pointer; }
 .site-footer a { color: #fff; }
 .site-footer a:hover { color: var(--gold-200); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 2rem; }
-.footer-brand { display: flex; align-items: center; gap: .6rem; font: 600 1.25rem/1.2 var(--font-serif); color: #fff; margin-bottom: .75rem; }
-.footer-brand svg { color: #cfe0d4; }
+.footer-brand { font: 600 1.25rem/1.2 var(--font-serif); color: #fff; margin-bottom: .75rem; }
+.footer-sponsor { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; width: fit-content; text-decoration: none; }
+.footer-sponsor .inst-logo { display: block; width: 168px; height: auto; border-radius: 4px; }
 .footer-identity p { max-width: 38ch; }
 .footer-meta { color: #b9c9be; font-size: .9rem; }
 .footer-col h2 { font: 600 .8rem/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-500); margin-bottom: .9rem; }
@@ -480,7 +484,7 @@ details.plain-card > summary { cursor: pointer; }
 .partner-name { display: block; font: 600 1.2rem/1.3 var(--font-serif); color: var(--forest-900); margin-top: .25rem; }
 @media (max-width: 760px) { .partners-grid { grid-template-columns: 1fr; } .partner { flex-direction: column; align-items: flex-start; } }
 
-/* Balance the square crest with the wider sponsor lockup. */
+/* Display each approved mark at its natural proportions. */
 .hero-hosts .inst-logo[src$="futa-crest.png"], .partner .inst-logo[src$="futa-crest.png"] {
   height: 72px;
   width: 72px;
@@ -488,7 +492,7 @@ details.plain-card > summary { cursor: pointer; }
   flex-shrink: 0;
 }
 .hero-hosts .inst-logo[src$="avh-supported-by.png"], .partner .inst-logo[src$="avh-supported-by.png"] {
-  width: 148px;
+  width: clamp(145px, 20vw, 196px);
   max-width: 100%;
   height: auto;
   flex-shrink: 0;
@@ -521,9 +525,7 @@ details.plain-card > summary { cursor: pointer; }
 @media (max-width: 480px) {
   .nav-toggle { padding: 0 .75rem; }
   .nav-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .brand { gap: .5rem; }
-  .brand-mark { width: 32px; height: 32px; }
-  .brand-name { font-size: .98rem; white-space: normal; }
+  .site-branding { gap: .5rem; }
 }
 /* FUTA's original, unedited campus monument photo (link opens the original file). */
 .venue-landmark { margin-top: 1.5rem; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.2rem, 3vw, 2rem); align-items: center; padding: 1rem; background: var(--paper); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); }

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import type {PublicationStatus} from '@/lib/publication-status';
-import {NexusMark} from './NexusMark';
+import {INSTITUTIONS} from '@/lib/site-content';
+import {InstitutionLogo} from './InstitutionLogo';
 
 const NAV: {href: string; label: string; publication?: keyof PublicationStatus; more?: boolean}[] = [
   {href: '/about', label: 'About'},
@@ -33,14 +34,20 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
   const portalCurrent = pathname.startsWith('/dashboard') ? 'page' : undefined;
   const links = NAV.filter(link => !link.publication || publication[link.publication]);
   const moreLinks = links.filter(link => link.more);
+  const sponsor = INSTITUTIONS.sponsor;
 
   return <header className="site-header">
     <div className="container site-header-inner">
-      <Link href="/" className="brand" aria-label="FUTA Humboldt Kolleg, 2027 — home">
-        <NexusMark size={38} className="brand-mark" />
-        <span className="brand-text"><span className="brand-name">FUTA Humboldt Kolleg, <span className="brand-year">2027</span></span>
-          <span className="brand-meta">15–18 Mar 2027 · FUTA, Akure</span></span>
-      </Link>
+      <div className="site-branding">
+        <a className="site-sponsor" href={sponsor.url} aria-label={sponsor.logoAlt}>
+          <InstitutionLogo src={sponsor.logo} alt={sponsor.logoAlt} fallback={sponsor.short}
+            width={sponsor.logoWidth} height={sponsor.logoHeight} loading="eager" />
+        </a>
+        <Link href="/" className="brand" aria-label="FUTA Humboldt Kolleg, 2027 — home">
+          <span className="brand-text"><span className="brand-name">FUTA Humboldt Kolleg, <span className="brand-year">2027</span></span>
+            <span className="brand-meta">15–18 Mar 2027 · FUTA, Akure</span></span>
+        </Link>
+      </div>
       <button ref={toggleRef} type="button" className="nav-toggle" aria-expanded={open} aria-controls="site-nav"
         onClick={() => setOpen(v => !v)}>
         <span className="nav-toggle-bars" aria-hidden="true" /><span className="nav-toggle-label">{open ? 'Close' : 'Menu'}</span>

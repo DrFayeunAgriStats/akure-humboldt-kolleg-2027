@@ -1,17 +1,23 @@
 import {getPublicationStatus} from '@/lib/publication-status';
 import Link from 'next/link';
-import {NexusMark} from './NexusMark';
+import {InstitutionLogo} from './InstitutionLogo';
 import {CONFERENCE, CONTACT, INSTITUTIONS} from '@/lib/site-content';
 
 export async function SiteFooter() {
   const publication = await getPublicationStatus();
+  const sponsor = INSTITUTIONS.sponsor;
   return <footer className="site-footer">
     <div className="container footer-grid">
       <div className="footer-identity">
-        <p className="footer-brand"><NexusMark size={34} /> <span>{CONFERENCE.name}</span></p>
+        <p className="footer-brand">{CONFERENCE.name}</p>
         <p>{CONFERENCE.theme}</p>
         <p className="footer-meta">{CONFERENCE.dates} · {CONFERENCE.venueShort}</p>
-        <p className="footer-meta">Hosted by {INSTITUTIONS.host.name}. Sponsored by the {INSTITUTIONS.sponsor.name}.</p>
+        <p className="footer-meta">Hosted by {INSTITUTIONS.host.name}.</p>
+        <a className="footer-sponsor" href={sponsor.url}>
+          <InstitutionLogo src={sponsor.logo} alt={sponsor.logoAlt} fallback={sponsor.short}
+            width={sponsor.logoWidth} height={sponsor.logoHeight} />
+          <span>{sponsor.role} <strong>{sponsor.name}</strong></span>
+        </a>
       </div>
       <nav aria-label="Conference" className="footer-col">
         <h2>Conference</h2>
