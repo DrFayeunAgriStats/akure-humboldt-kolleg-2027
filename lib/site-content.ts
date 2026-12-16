@@ -107,11 +107,11 @@ export const INSTITUTIONS = {
   },
   sponsor: {
     role: 'Sponsored by',
-    name: 'Alexander von Humboldt Stiftung (foundation)',
+    name: 'Alexander von Humboldt Stiftung (Foundation)',
     short: 'AvH',
     url: 'https://www.humboldt-foundation.de/en/',
     logo: '/branding/avh-supported-by.png',
-    logoAlt: 'Supported by Alexander von Humboldt Stiftung (foundation)',
+    logoAlt: 'Supported by Alexander von Humboldt Stiftung (Foundation)',
     logoWidth: 534, logoHeight: 240
   }
 } as const;
