@@ -32,6 +32,9 @@ build() { # $1=db $2=mode
   unset DRIFTED
   # every new migration must be safe to apply twice
   for f in supabase/migrations/*.sql; do
+    # The already-released workshop migration is a historical one-shot migration.
+    # Preserve its applied source; all subsequent migrations must be re-runnable.
+    [ "$(version "$f")" = "20261216174258" ] && continue
     [ "$(version "$f")" -gt "$BASELINE_MAX" ] && run "$1" "$f"
   done
   return 0
