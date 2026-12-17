@@ -3,6 +3,7 @@ import {ConferenceTimeline} from '@/components/ConferenceTimeline';
 import Link from 'next/link';
 import {Shell, TestModeNotice} from '@/components/Shell';
 import {AbstractForm} from './form';
+import {aiReviewEnabled} from '@/lib/ai-abstract-review';
 import {currentUser} from '@/lib/supabase/server';
 import {participantTestMode, getConferenceSettings, submissionState} from '@/lib/conference-mode';
 
@@ -44,7 +45,7 @@ export default async function Page() {
       <Link href="/">Conference homepage</Link>
     </p>}
     {state === 'open' && (user
-      ? <AbstractForm />
+      ? <AbstractForm aiReviewAvailable={!testing && aiReviewEnabled()} />
       : <div className="plain-card cta-card">
           <h2>Before you submit</h2>
           <Link className="app-button" href="/login?next=/submit">Sign in to submit</Link>

@@ -5,7 +5,7 @@ import {THEMES} from '@/lib/themes';
 
 const countWords = (s: string) => s.trim() ? s.trim().split(/\s+/u).length : 0;
 
-export function AbstractForm() {
+export function AbstractForm({aiReviewAvailable = false}: {aiReviewAvailable?: boolean}) {
   const [body, setBody] = useState('');
   const [reference, setReference] = useState('');
   const receipt = useRef<HTMLDivElement>(null);
@@ -88,6 +88,10 @@ export function AbstractForm() {
       </p>
       <label>Attachment <span className="optional">(optional · PDF, DOC or DOCX · max 2 MB)</span><input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" /></label>
     </fieldset>
+    {aiReviewAvailable && <fieldset><legend>Optional AI preliminary assessment</legend>
+      <p className="field-help">Human peer review is required whether or not you opt in. Remove identifying, personal or sensitive information from your title and abstract text. AI assessment uses the text, not the attachment.</p>
+      <label className="checkbox-row"><input type="checkbox" name="ai_review_consent" disabled={!words} /> I agree that my title and abstract text, with known identifiers removed where possible, may be processed by the external AI service described in the <Link href="/privacy">privacy notice</Link> for preliminary assessment. I can submit without opting in.</label>
+    </fieldset>}
     <button disabled={busy}>{busy ? 'Submitting…' : 'Submit abstract'}</button>
     <p className="field-help">Submission does not guarantee acceptance. Abstracts are published only after acceptance and approval.</p>
     {error && <div role="alert" className="message error">{error}</div>}
