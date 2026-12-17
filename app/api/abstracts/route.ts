@@ -1,5 +1,8 @@
 import {isThemeTrack} from '@/lib/themes';
-import {NextRequest, NextResponse} from 'next/server';
+import {NextRequest, NextResponse, after} from 'next/server';
+import {aiReviewEnabled,runAiAbstractReview} from '@/lib/ai-abstract-review';
+
+export const maxDuration = 60;
 import {authorized, error, validText, wordCount, emailSend, escapeHtml} from '@/lib/api';
 import {uploadAbstractFile} from '@/lib/abstract-file';
 import {getSupabaseServer} from '@/lib/supabase/server';
@@ -49,6 +52,7 @@ export async function POST(req: NextRequest) {
     path = upload.path;
   }
 
+  const aiConsent = aiReviewEnabled() && !isTest && Boolean(body) && f.get('ai_review_consent') === 'on';
   const insertion = await db.from('abstracts').insert({
     user_id: user.id,
     is_demo: isTest,
@@ -63,12 +67,17 @@ export async function POST(req: NextRequest) {
     presentation_type: presentation,
     keywords: String(keywords).split(',').map(k => k.trim()).filter(Boolean).slice(0, 12),
     file_path: path,
-    status: 'submitted'
-  }).select('serial_number').single();
+    status: 'submitted',
+    ...(aiConsent ? {ai_review_consent:true} : {})
+  }).select('id,serial_number').single();
   if (insertion.error) {
     if (path) await db.storage.from('abstract-files').remove([path]);
     return error('Your abstract could not be saved. Please try again.', 500);
   }
+
+  if (aiConsent) after(async () => {
+    try { await runAiAbstractReview(insertion.data.id); } catch { /* Human review continues; organiser may retry. */ }
+  });
 
   const reference = abstractReference(insertion.data.serial_number, isTest);
   const receiptEmailAccepted = Boolean(user.email) && await emailSend(user.email!,

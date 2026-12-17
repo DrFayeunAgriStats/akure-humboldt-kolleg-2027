@@ -25,6 +25,8 @@ jobs:
         run: npm run check:assets
       - name: TypeScript check
         run: npm run typecheck
+      - name: AI review schema and redaction tests
+        run: npm run test:ai-review
       - name: Production build
         run: npm run build
         env:

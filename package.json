@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:ai-review": "node --experimental-strip-types --test scripts/test-ai-abstract-review.mjs",
     "check:assets": "node scripts/check-assets.mjs"
   },
   "dependencies": {
