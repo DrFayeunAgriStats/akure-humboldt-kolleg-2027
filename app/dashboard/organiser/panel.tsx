@@ -3,6 +3,7 @@ import {FormEvent,useCallback,useEffect,useMemo,useState} from 'react';
 import {useToast} from '@/components/ToastProvider';
 import {revisionDeadlineLabel,todayInLagos} from '@/lib/revisions';
 import {STATUS_LABEL} from '@/lib/labels';
+import {THEMES} from '@/lib/themes';
 import {abstractReference,registrationReference} from '@/lib/conference-mode-shared';
 
 type Abstract={id:string;is_demo:boolean;serial_number:number;title:string;track:number;status:string;author_name:string;institution:string;is_published:boolean;updated_at:string;
@@ -111,7 +112,10 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
     }
   }
 
-  const bars=[1,2,3,4,5].map(track=>({track,count:papers.filter(a=>a.track===track).length}));
+  const bars = THEMES.map((_, index) => {
+    const track = index + 1;
+    return {track, count: papers.filter(paper => paper.track === track).length};
+  });
   return <>
     <div className="plain-card">
       <h3>Authorise a conference reviewer</h3>
