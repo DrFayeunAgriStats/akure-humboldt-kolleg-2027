@@ -37,6 +37,9 @@ export default function Page() {
         <li>An abstract is published in the public abstract book only if it is accepted and the committee releases it.</li>
       </ul>
 
+      <h2>Optional AI preliminary abstract assessment</h2>
+      <p>If the LOC enables this feature and you opt in at submission, your abstract title, text and chosen sub-theme may be processed by an external model through Vercel AI Gateway to assist scientific screening. We remove known identifiers where possible, but research text may still identify people or institutions. Do not include confidential personal information in text you opt to send. Files, contact details and author/institution fields are not sent as separate inputs. AI results are held for authorised organisers only, separate from independent human review. Declining consent does not affect submission or human review. Contact the convener to withdraw future use or request deletion.</p>
+      <p>The LOC will approve the model, provider data-handling arrangements and spending limit before enabling the feature. AI never decides acceptance, rejection or publication.</p>
       <h2>Photographs and video</h2>
       <p>We use photographs or video of you in conference communications only if you give separate, optional consent when registering.</p>
 

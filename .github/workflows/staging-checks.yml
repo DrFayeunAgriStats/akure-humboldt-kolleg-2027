@@ -25,6 +25,8 @@ jobs:
         run: npm run check:assets
       - name: TypeScript check
         run: npm run typecheck
+      - name: AI review schema and redaction tests
+        run: npm run test:ai-review
       - name: Production build
         run: npm run build
         env:
@@ -57,6 +59,8 @@ jobs:
           sudo apt-get install -y -qq postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17
+      - name: Focused AI database access-control tests
+        run: scripts/test-ai-db.sh
       - name: Database suites (fresh + live-clone) and release rehearsal (backup, STEP A/B, rollback)
         env:
           PG_DUMP: /usr/lib/postgresql/17/bin/pg_dump

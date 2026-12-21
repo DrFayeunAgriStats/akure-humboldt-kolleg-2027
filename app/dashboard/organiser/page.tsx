@@ -62,6 +62,7 @@ export default async function Page(){
       <p>Organisers can manage the public programme and speakers without developer access.</p>
       <div className="action-row">
         <Link href="/dashboard/organiser/programme" className="app-button">Manage sessions & speakers ↗</Link>
+        <Link href="/dashboard/organiser/ai-reviews" className="app-button app-btn-secondary">AI preliminary abstract reviews</Link>
         <Link href="/dashboard/organiser/pre-conference" className="app-button app-btn-secondary">Review workshop applications</Link>
       </div>
     </div>
