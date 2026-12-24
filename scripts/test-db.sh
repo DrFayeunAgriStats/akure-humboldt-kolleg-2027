@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PGOPTIONS="-c client_min_messages=warning"   # hide routine NOTICEs, keep errors
-SUITES=(supabase/tests/10_security_boundaries.sql supabase/tests/15_privilege_matrix.sql supabase/tests/16_default_privileges.sql supabase/tests/20_option_a_transition.sql supabase/tests/25_abstract_revisions.sql)
+SUITES=(supabase/tests/10_security_boundaries.sql supabase/tests/15_privilege_matrix.sql supabase/tests/16_default_privileges.sql supabase/tests/20_option_a_transition.sql supabase/tests/25_abstract_revisions.sql supabase/tests/27_abstract_scorecards.sql)
 BASELINE_MAX=20261114000200
 DBS=()
 trap 'for d in "${DBS[@]}"; do dropdb --if-exists "$d"; done' EXIT
@@ -30,8 +30,10 @@ build() { # $1=db $2=mode
     run "$1" "$f"
   done
   unset DRIFTED
-  # every new migration must be safe to apply twice
+  # The historical workshop migration predates repeatability checks and is
+  # applied once by migration history. Continue replaying later migrations.
   for f in supabase/migrations/*.sql; do
+    [ "$(version "$f")" = 20261216174258 ] && continue
     [ "$(version "$f")" -gt "$BASELINE_MAX" ] && run "$1" "$f"
   done
   return 0

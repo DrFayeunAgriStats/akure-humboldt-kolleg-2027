@@ -25,6 +25,8 @@ jobs:
         run: npm run check:assets
       - name: TypeScript check
         run: npm run typecheck
+      - name: Abstract scorecard tests
+        run: node --disable-warning=ExperimentalWarning --test scripts/test-abstract-scorecards.mjs
       - name: Production build
         run: npm run build
         env:

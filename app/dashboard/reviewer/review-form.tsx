@@ -1,45 +1,78 @@
 'use client';
-import {FormEvent,useState} from 'react';
 
-type Prior={relevance:number;rigour:number;clarity:number;impact:number;recommendation:string;comments:string};
-export function ReviewForm({assignmentId,initialReview}:{assignmentId:string;initialReview?:Prior}){
-  const [busy,setBusy]=useState(false),[saved,setSaved]=useState(Boolean(initialReview));
-  const [message,setMessage]=useState('');
-  async function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();setBusy(true);setMessage('');
-    try{
-      const data=Object.fromEntries(new FormData(e.currentTarget).entries());
-      const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,assignment_id:assignmentId})});
-      const payload=await response.json();
-      if(!response.ok)throw new Error(payload.error||'Review could not be saved.');
-      setSaved(true);setMessage('Assessment saved. The organiser can now inspect your recommendation.');
-    }catch(e){
-      const msg=e instanceof Error?e.message:'Network error. Try again.';
-      setMessage(msg);
-    }finally{setBusy(false);}
+import {type FormEvent, useState} from 'react';
+import {
+  type CriterionId, type Ratings, type Recommendation, type Rating, parseRatings, REVIEW_CRITERIA,
+  REVIEW_RECOMMENDATIONS, RUBRIC_LEVELS, weightedTotal
+} from '@/lib/abstract-scorecard';
+
+type Prior = {ratings: Ratings; recommendation: Recommendation; comments: string};
+
+export function ReviewForm({assignmentId, revisionAt, initialReview}: {
+  assignmentId: string; revisionAt: string | null; initialReview?: Prior;
+}) {
+  const [ratings, setRatings] = useState<Partial<Ratings>>(initialReview?.ratings ?? {});
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(Boolean(initialReview));
+  const [feedback, setFeedback] = useState<{message: string; success: boolean}>();
+  const completeRatings = parseRatings(ratings);
+
+  function setRating(criterion: CriterionId, value: string) {
+    setRatings(current => ({...current, [criterion]: Number(value) as Rating}));
+    setFeedback(undefined);
   }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!completeRatings || busy) return;
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
+    setFeedback(undefined);
+    try {
+      const response = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          assignment_id: assignmentId, revision_at: revisionAt, ratings: completeRatings,
+          recommendation: fields.get('recommendation'), comments: fields.get('comments')
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Assessment could not be saved.');
+      setSaved(true);
+      setFeedback({message: 'Assessment saved. The committee can now view your scorecard.', success: true});
+    } catch (error) {
+      setFeedback({message: error instanceof Error ? error.message : 'Network error. Please try again.', success: false});
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <form className="app-form" onSubmit={submit}>
-    <h3>Scientific assessment {saved?<span className="pill">Saved — editable</span>:null}</h3>
-    <p className="help">Score each criterion from 1 (poor) to 5 (excellent). Your recommendation is advisory; the organiser makes the decision.</p>
-    {(['relevance','rigour','clarity','impact'] as const).map(field=><label key={field}>
-      {field[0].toUpperCase()+field.slice(1)}
-      <select name={field} required defaultValue={initialReview?.[field]??''}>
-        <option value="" disabled>Select score</option>
-        {[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}
+    <h3>Scientific assessment {saved && <span className="pill">Saved</span>}</h3>
+    <p className="help">Rate all ten criteria from 1 to 5. Assess evidence appropriate to the research design. Judge English by readability and accept consistent British or American spelling.</p>
+    {REVIEW_CRITERIA.map(criterion => <label key={criterion.id}>
+      {criterion.label} ({criterion.weight} points)
+      <select name={criterion.id} required value={ratings[criterion.id] ?? ''}
+        onChange={event => setRating(criterion.id, event.target.value)}>
+        <option value="" disabled>Select a rating</option>
+        {RUBRIC_LEVELS.map(level => <option key={level} value={level}>
+          {level} — {criterion.levels[level - 1]}
+        </option>)}
       </select>
     </label>)}
+    <p aria-live="polite"><strong>{completeRatings ? `Weighted score ${weightedTotal(completeRatings)} / 100` : `${Object.keys(ratings).length} of 10 criteria rated`}</strong></p>
     <label>Recommendation
-      <select name="recommendation" required defaultValue={initialReview?.recommendation||''}>
+      <select name="recommendation" required defaultValue={initialReview?.recommendation ?? ''}>
         <option value="" disabled>Select recommendation</option>
-        <option value="accept">Recommend acceptance</option>
-        <option value="revise">Recommend revision</option>
-        <option value="reject">Recommend rejection</option>
+        {Object.entries(REVIEW_RECOMMENDATIONS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
     </label>
     <label>Reviewer comments
-      <textarea name="comments" defaultValue={initialReview?.comments||''} required minLength={15} maxLength={4000} rows={5}/>
+      <span className="help">Give one strength and the most important issue to address.</span>
+      <textarea name="comments" defaultValue={initialReview?.comments ?? ''} required minLength={15} maxLength={4000} rows={5}/>
     </label>
-    <button disabled={busy}>{busy?'Saving…':saved?'Update assessment':'Submit assessment'}</button>
-    {message&&<div role={saved?'status':'alert'} className={'message '+(saved?'success':'error')}>{message}</div>}
+    <button className="app-button" disabled={busy}>{busy ? 'Saving…' : saved ? 'Update assessment' : 'Submit assessment'}</button>
+    {feedback && <div role={feedback.success ? 'status' : 'alert'} className={`message ${feedback.success ? 'success' : 'error'}`}>{feedback.message}</div>}
   </form>;
 }

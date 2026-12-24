@@ -1,2 +1,35 @@
-import {NextRequest,NextResponse} from 'next/server';import {error,validText} from '@/lib/api';import {requireRole,getSupabaseServer} from '@/lib/supabase/server';
-export async function POST(req:NextRequest){const user=await requireRole('reviewer').catch(()=>null);if(!user)return error('Reviewer permission required.',403);let d:any;try{d=await req.json()}catch{return error('Invalid JSON')}if(!validText(d.assignment_id,30,64)||!validText(d.comments,15,4000)||!['accept','revise','reject'].includes(d.recommendation))return error('Invalid review content.');const scores=['relevance','rigour','clarity','impact'].map(k=>Number(d[k]));if(scores.some(n=>!Number.isInteger(n)||n<1||n>5))return error('Review scores must be 1–5.');const db=await getSupabaseServer();const r=await db.from('reviews').upsert({assignment_id:d.assignment_id,reviewer_id:user.id,relevance:scores[0],rigour:scores[1],clarity:scores[2],impact:scores[3],recommendation:d.recommendation,comments:d.comments.trim()},{onConflict:'assignment_id'});if(r.error)return error('Unable to save assigned review.',403);return NextResponse.json({saved:true})}
+import {NextRequest, NextResponse} from 'next/server';
+import {error, validText} from '@/lib/api';
+import {parseRatings, REVIEW_RECOMMENDATIONS} from '@/lib/abstract-scorecard';
+import {requireRole, getSupabaseServer} from '@/lib/supabase/server';
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function POST(request: NextRequest) {
+  const reviewer = await requireRole('reviewer').catch(() => null);
+  if (!reviewer) return error('Reviewer permission required.', 403);
+  const data = await request.json().catch(() => null);
+  const ratings = parseRatings(data?.ratings);
+  if (!data || !uuid.test(data.assignment_id ?? '') || !ratings ||
+      !Object.hasOwn(REVIEW_RECOMMENDATIONS, data.recommendation) ||
+      !validText(data.comments, 15, 4000) ||
+      !(data.revision_at === null || (typeof data.revision_at === 'string' &&
+        data.revision_at.length <= 40 && Number.isFinite(Date.parse(data.revision_at))))) {
+    return error('Give all ten criteria an integer score from 1 to 5, choose a recommendation and add comments.');
+  }
+
+  const db = await getSupabaseServer();
+  const result = await db.rpc('save_conference_abstract_scorecard', {
+    p_assignment: data.assignment_id,
+    p_revision: data.revision_at,
+    p_ratings: ratings,
+    p_recommendation: data.recommendation,
+    p_comments: data.comments.trim()
+  });
+  if (result.error?.code === '40001') {
+    return error('The abstract has been revised. Refresh the page and assess the latest version.', 409);
+  }
+  if (result.error?.code === '42501') return error('This review assignment is no longer available to you.', 403);
+  if (result.error) return error('The scorecard could not be saved. Please try again.', 500);
+  return NextResponse.json({saved: true});
+}
