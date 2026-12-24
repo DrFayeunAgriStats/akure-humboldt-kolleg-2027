@@ -4,6 +4,7 @@ import {OrganiserPanel} from './panel';
 import {getConferenceSettings} from '@/lib/conference-mode';
 import {LaunchControls} from './launch-controls';
 import Link from 'next/link';
+import {abstractScoreSummary, loadScorecards} from '@/lib/abstract-scorecard-data';
 
 export const metadata={title:'Organiser control centre',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -39,6 +40,10 @@ export default async function Page(){
   const assignmentCounts=Object.entries((assignments.data||[]).reduce((acc:Record<string,number>,a)=>{
     acc[a.abstract_id]=(acc[a.abstract_id]||0)+1;return acc;
   },{})).map(([abstract_id,count])=>({abstract_id,count}));
+  const scorecards=await loadScorecards(db,(abs.data||[]).map(paper=>paper.id));
+  const scoreSummaries=Object.fromEntries((abs.data||[]).map(paper=>[
+    paper.id,abstractScoreSummary(scorecards.rows,paper.id,paper.revision_submitted_at)
+  ]));
   const papers = await Promise.all((abs.data || []).map(async ({file_path, body, ...paper}) => {
     const attachment = paper.revision_submitted_at && file_path
       ? await db.storage.from('abstract-files').createSignedUrl(file_path, 600)
@@ -63,9 +68,11 @@ export default async function Page(){
       <div className="action-row">
         <Link href="/dashboard/organiser/programme" className="app-button">Manage sessions & speakers ↗</Link>
         <Link href="/dashboard/organiser/pre-conference" className="app-button app-btn-secondary">Review workshop applications</Link>
+        <Link href="/dashboard/organiser/assessments" className="app-button app-btn-secondary">View abstract assessments</Link>
       </div>
     </div>
     <OrganiserPanel registrations={regs.data||[]} abstracts={papers}
-      reports={reports} assignmentCounts={assignmentCounts}/>
+      reports={reports} assignmentCounts={assignmentCounts} scoreSummaries={scoreSummaries}
+      scoresUnavailable={scorecards.unavailable}/>
   </Shell>;
 }

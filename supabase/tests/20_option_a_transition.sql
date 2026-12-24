@@ -46,6 +46,9 @@ set role authenticated;
 select t.expect_error($$insert into public.registrations(user_id,email,full_name,institution,country,humboldt_status,german_fellowship,submitting_abstract,category,consent_data,is_demo)
   values ('00000000-0000-0000-0000-0000000000b1','tester@example.org','Tess Tester','FUTA','Nigeria','humboldtian',false,true,'academic',true,false)$$,
   'closed after switch: official registration refused', '42501');
+select t.expect_error($$insert into public.abstracts(registration_id,user_id,author_name,email,institution,title,body,track,presentation_type,is_demo)
+  select id, user_id, 'Tess Tester', email, 'FUTA', 'Test abstract with gate closed', (select body from words), 1, 'oral', true from public.registrations where is_demo$$,
+  'closed after switch: test abstract is also refused', '42501');
 reset role;
 
 -- Organiser opens registration and submission through the permitted columns.
@@ -58,7 +61,7 @@ select t.as_user('00000000-0000-0000-0000-0000000000b1', 'tester@example.org');
 set role authenticated;
 select t.expect_error($$insert into public.registrations(user_id,email,full_name,institution,country,humboldt_status,german_fellowship,submitting_abstract,category,consent_data,is_demo)
   values ('00000000-0000-0000-0000-0000000000b1','tester@example.org','Tess Tester','FUTA','Nigeria','humboldtian',false,true,'academic',true,true)$$,
-  'after switch: new TEST registrations are refused', '42501');
+  'LOC test mode keeps the one-registration-per-mode constraint after launch', '23505');
 insert into public.registrations(user_id,email,full_name,institution,country,humboldt_status,german_fellowship,submitting_abstract,category,consent_data,is_demo)
   values ('00000000-0000-0000-0000-0000000000b1','tester@example.org','Tess Tester','FUTA','Nigeria','humboldtian',false,true,'academic',true,false);
 select t.ok(true, 'earlier tester registers officially alongside the kept test record');
@@ -69,9 +72,6 @@ select t.expect_rows($$select * from public.registrations$$, 2, 'tester sees bot
 select t.expect_error($$insert into public.abstracts(registration_id,user_id,author_name,email,institution,title,body,track,presentation_type,is_demo)
   select id, user_id, 'Tess Tester', email, 'FUTA', 'Official abstract on test registration', (select body from words), 1, 'oral', false from public.registrations where is_demo$$,
   'official abstract cannot be linked to the old test registration', '42501');
-select t.expect_error($$insert into public.abstracts(registration_id,user_id,author_name,email,institution,title,body,track,presentation_type,is_demo)
-  select id, user_id, 'Tess Tester', email, 'FUTA', 'Test abstract after launch', (select body from words), 1, 'oral', true from public.registrations where is_demo$$,
-  'after switch: new TEST abstracts are refused', '42501');
 insert into public.abstracts(registration_id,user_id,author_name,email,institution,title,body,track,presentation_type,is_demo)
   select id, user_id, 'Tess Tester', email, 'FUTA', 'Official abstract on soil carbon', (select body from words), 1, 'oral', false from public.registrations where not is_demo;
 select t.ok(true, 'tester submits an official abstract on the official registration');

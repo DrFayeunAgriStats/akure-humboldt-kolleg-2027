@@ -1,10 +1,12 @@
 'use client';
 import {FormEvent,useCallback,useEffect,useMemo,useState} from 'react';
+import Link from 'next/link';
 import {useToast} from '@/components/ToastProvider';
 import {revisionDeadlineLabel,todayInLagos} from '@/lib/revisions';
 import {STATUS_LABEL} from '@/lib/labels';
 import {THEMES} from '@/lib/themes';
 import {abstractReference,registrationReference} from '@/lib/conference-mode-shared';
+import {displayScore, type panelScores} from '@/lib/abstract-scorecard';
 
 type Abstract={id:string;is_demo:boolean;serial_number:number;title:string;track:number;status:string;author_name:string;institution:string;is_published:boolean;updated_at:string;
   revision_instructions:string|null;revision_due_on:string|null;revision_submitted_at:string|null;
@@ -14,7 +16,10 @@ type Report={abstract_id:string;reviewer_id:string;reviewer_email:string;relevan
 type Count={abstract_id:string;count:number};
 type Reviewer={id:string;email:string};
 
-export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts}:{registrations:Registration[];abstracts:Abstract[];reports:Report[];assignmentCounts:Count[]}){
+export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts,scoreSummaries,scoresUnavailable}:{
+  registrations:Registration[];abstracts:Abstract[];reports:Report[];assignmentCounts:Count[];
+  scoreSummaries:Record<string,ReturnType<typeof panelScores>>;scoresUnavailable:boolean;
+}){
   const toast=useToast(),[papers,setPapers]=useState(abstracts),[busy,setBusy]=useState(false);
   const [reviewers,setReviewers]=useState<Reviewer[]>([]),[reviewerChoices,setChoices]=useState<Record<string,string>>({});
   const [reviewerEmail,setReviewerEmail]=useState(''),[roleBusy,setRoleBusy]=useState(false);
@@ -139,7 +144,8 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
     </div>
     <div className="plain-card">
       <h3>Review reports & committee decisions</h3>
-      <p className="help">The committee can inspect saved reviewer scores and comments. A scientific acceptance or rejection requires at least one completed review. Test records cannot be released publicly.</p>
+      <p className="help">Acceptance or rejection requires a completed human review of the current version. Test records cannot be released publicly.</p>
+      {scoresUnavailable && <p className="message error">Ten-criterion averages could not be loaded.</p>}
       {feedback&&<div role="status" className="message">{feedback}</div>}
       <div className="app-table-scroll" role="region" aria-label="Abstract decisions table" tabIndex={0}><table className="styled-table decision-table">
         <thead><tr><th>Reference & author</th><th>Track</th><th>Peer-review evidence</th><th>Committee decision</th><th>Assign reviewer</th><th>Public release</th></tr></thead>
@@ -148,20 +154,26 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
           const assigned=assignedMap.get(a.id)||0;
           const ref=abstractReference(a.serial_number,a.is_demo);
           const revisionOpen = a.status === 'revision_requested';
+          const scores=scoreSummaries[a.id];
+          const hasCurrentReview=Boolean(scores?.count || (!a.revision_submitted_at && myReports.length));
           return <tr key={a.id}>
             <td data-label="Reference and author"><strong>{ref}</strong><p>{a.title}</p><p className="help">{a.author_name} · {a.institution}</p></td>
             <td data-label="Track">{a.track}</td>
-            <td data-label="Peer-review evidence"><strong>{myReports.length} completed / {assigned} assigned</strong>
+            <td data-label="Peer-review evidence">
+              {!scoresUnavailable && <><strong>{displayScore(scores?.average ?? null)}</strong>
+                <p className="help">{scores?.count ?? 0} current scorecards / {assigned} assigned{scores?.count && scores.provisional ? ' · Provisional' : ''}</p>
+                {scores?.scoreDisagreement || scores?.recommendationDisagreement ? <p className="help">Disagreement flagged</p> : null}</>}
+              <p><Link href={'/dashboard/organiser/assessments?abstract='+a.id}>All assessments<span className="sr-only"> for {ref}</span></Link></p>
               {myReports.length?myReports.map((r,i)=><details key={r.reviewer_id+'-'+i} className="app-review-details">
-                <summary>{r.reviewer_email}: {r.recommendation}</summary>
+                <summary>{r.reviewer_email}: earlier four-criterion review</summary>
                 <p className="help">Relevance {r.relevance}/5 · Rigour {r.rigour}/5 · Clarity {r.clarity}/5 · Impact {r.impact}/5</p>
-                <p>{r.comments}</p><p className="help">Updated: {new Date(r.updated_at).toLocaleString()}</p>
-              </details>):<p className="help">Awaiting review assessment.</p>}
+                <p>{r.recommendation} · {r.comments}</p>
+              </details>):null}
             </td>
             <td data-label="Committee decision"><label className="sr-only" htmlFor={'decision-'+a.id}>Scientific decision for {ref}</label>
               <select id={'decision-'+a.id} className="app-input-inline" value={a.status} disabled={busy || revisionOpen}
                 onChange={e=>void change(a,e.target.value,false)}>
-                {['submitted','under_review','revision_requested','accepted','rejected'].map(t=><option key={t} value={t} disabled={t==='revision_requested'||(['accepted','rejected'].includes(t)&&!myReports.length&&t!==a.status)}>{STATUS_LABEL[t]}</option>)}
+                {['submitted','under_review','revision_requested','accepted','rejected'].map(t=><option key={t} value={t} disabled={t==='revision_requested'||(['accepted','rejected'].includes(t)&&!hasCurrentReview&&t!==a.status)}>{STATUS_LABEL[t]}</option>)}
               </select>
               {a.revision_submitted_at && <details className="app-review-details">
                 <summary>Latest revision received</summary>

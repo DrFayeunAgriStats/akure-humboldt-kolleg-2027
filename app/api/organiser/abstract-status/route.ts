@@ -17,7 +17,7 @@ export async function PATCH(req:NextRequest){
     return error('Only accepted abstracts can be published.');
   const db=await getSupabaseServer();
   const {data:previous,error:readError}=await db.from('abstracts')
-    .select('id,serial_number,email,status,is_demo,author_name,institution,title,updated_at')
+    .select('id,serial_number,email,status,is_demo,author_name,institution,title,updated_at,revision_submitted_at')
     .eq('id',data.id!).maybeSingle();
   if(readError||!previous)return error('Abstract not found or inaccessible.',404);
   if (data.version && data.version !== previous.updated_at)
@@ -32,13 +32,16 @@ export async function PATCH(req:NextRequest){
   const notificationRequired = statusChanged && (accepted || data.status === 'rejected');
 
   if(notificationRequired){
-    const assignments=await db.from('review_assignments').select('id').eq('abstract_id',data.id!);
-    if(assignments.error)return error('Could not check peer-review records.',500);
-    const ids=(assignments.data||[]).map(a=>a.id);
-    if(!ids.length)return error('A completed reviewer assessment is required before a scientific decision.',409);
-    const reports=await db.from('reviews').select('id').in('assignment_id',ids).limit(1);
-    if(reports.error||!reports.data?.length)
-      return error('A completed reviewer assessment is required before a scientific decision.',409);
+    const current=db.from('abstract_review_scorecards').select('id').eq('abstract_id',previous.id);
+    const revision=previous.revision_submitted_at;
+    const [scorecard,legacy]=await Promise.all([
+      (revision ? current.eq('reviewed_revision_at',revision) : current.is('reviewed_revision_at',null)).limit(1),
+      revision ? {data:[],error:null} : db.from('reviews').select('id,review_assignments!inner(abstract_id)')
+        .eq('review_assignments.abstract_id',previous.id).limit(1)
+    ]);
+    if(scorecard.error||legacy.error)return error('Could not check peer-review records.',500);
+    if(!scorecard.data?.length&&!legacy.data?.length)
+      return error('A completed human assessment of the current version is required before a scientific decision.',409);
   }
   const issuedAt = new Date();
   const ref = (previous.is_demo ? 'DEMO-AKH-ABS-' : 'AKH-ABS-') + String(previous.serial_number).padStart(4, '0');

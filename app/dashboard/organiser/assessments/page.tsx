@@ -1,0 +1,130 @@
+import Link from 'next/link';
+import {Shell} from '@/components/Shell';
+import {getSupabaseServer, requireRole} from '@/lib/supabase/server';
+import {abstractReference} from '@/lib/conference-mode-shared';
+import {THEMES} from '@/lib/themes';
+import {displayScore, REVIEW_RECOMMENDATIONS, sameAbstractVersion, type Recommendation} from '@/lib/abstract-scorecard';
+import {abstractScoreSummary, loadScorecards} from '@/lib/abstract-scorecard-data';
+import {ScoreTable} from './score-table';
+
+export const metadata = {title: 'Abstract assessments', robots: {index: false, follow: false}};
+export const dynamic = 'force-dynamic';
+
+const route = '/dashboard/organiser/assessments';
+const pageSize = 25;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const formatTime = (time: string) => new Date(time).toLocaleString('en-GB', {timeZone: 'Africa/Lagos'});
+
+export default async function Page({searchParams}: {searchParams: Promise<{abstract?: string;page?: string}>}) {
+  const organiser = await requireRole('organiser').catch(() => null);
+  if (!organiser) return <Shell title="Restricted area"><p>Organiser access is required to view abstract assessments.</p></Shell>;
+  const {abstract, page} = await searchParams;
+  if (abstract && !uuid.test(abstract)) {
+    return <Shell title="Abstract not found"><Link href={route}>Back to abstract assessments</Link></Shell>;
+  }
+  const db = await getSupabaseServer();
+  if (abstract) {
+    const record = await db.from('abstracts')
+      .select('id,title,serial_number,track,is_demo,revision_submitted_at')
+      .eq('id', abstract).maybeSingle();
+    if (record.error || !record.data) {
+      return <Shell title="Abstract unavailable"><Link href={route}>Back to abstract assessments</Link></Shell>;
+    }
+    const paper = record.data;
+    const [scorecards, assignments, directory] = await Promise.all([
+      loadScorecards(db,[paper.id]),
+      db.from('review_assignments').select('id,reviewer_id').eq('abstract_id', paper.id),
+      db.rpc('conference_reviewer_directory')
+    ]);
+    const assigned = assignments.data ?? [];
+    const names = new Map<string,string>((directory.data ?? []).map(
+      (reviewer: {user_id:string;user_email:string}) => [reviewer.user_id,reviewer.user_email] as const
+    ));
+    const reviewerName = (id: string) => names.get(id) ?? `Reviewer ${id.slice(0,8)}`;
+    const legacy = assigned.length
+      ? await db.from('reviews').select('id,reviewer_id,relevance,rigour,clarity,impact,recommendation,comments,updated_at')
+        .in('assignment_id',assigned.map(item=>item.id)).order('updated_at',{ascending:false})
+      : {data:[],error:null};
+    const summary = abstractScoreSummary(scorecards.rows,paper.id,paper.revision_submitted_at);
+    const evaluations = [...scorecards.rows].sort((first,second)=>{
+      const currentFirst = Number(sameAbstractVersion(first.reviewed_revision_at,paper.revision_submitted_at));
+      const currentSecond = Number(sameAbstractVersion(second.reviewed_revision_at,paper.revision_submitted_at));
+      return currentSecond - currentFirst || second.updated_at.localeCompare(first.updated_at);
+    });
+    return <Shell title="Abstract assessment record" wide>
+      <Link href={route}>Back to abstract assessments</Link>
+      <div className="plain-card">
+        <p className="eyebrow-small">{abstractReference(paper.serial_number,paper.is_demo)}{paper.is_demo ? ' · TEST RECORD' : ''}</p>
+        <h2>{paper.title}</h2>
+        <p>{THEMES[paper.track-1]}</p>
+        {scorecards.unavailable || assignments.error
+          ? <p className="message error">Review progress could not be loaded. Refresh to try again.</p>
+          : <>
+            <p><strong>Current human average {displayScore(summary.average)}</strong></p>
+            <p>{summary.count} of {assigned.length} assigned reviewers scored this version. {summary.provisional && 'Provisional until three current scorecards are submitted.'}</p>
+            <p>{paper.revision_submitted_at ? `Current revision received ${formatTime(paper.revision_submitted_at)} WAT.` : 'Original submission.'}</p>
+            {summary.scoreDisagreement && <p className="message warn">Human scores differ by at least 20 points.</p>}
+            {summary.recommendationDisagreement && <p className="message warn">Human reviewers disagree on acceptance and rejection.</p>}
+          </>}
+        <p className="help">Official abstracts currently use human scores. <Link href={route+'/ai-test'}>Open the separate AI test</Link>.</p>
+      </div>
+      <h2>Reviewer evaluations</h2>
+      {evaluations.map(review=><details className="plain-card app-review-details" key={review.id}>
+        <summary>{reviewerName(review.reviewer_id)} · {displayScore(review.total)} · {
+          sameAbstractVersion(review.reviewed_revision_at,paper.revision_submitted_at) ? 'Current version' : 'Earlier version'
+        }</summary>
+        <p className="help">Saved {formatTime(review.updated_at)} WAT. {
+          review.reviewed_revision_at ? `Revision received ${formatTime(review.reviewed_revision_at)} WAT.` : 'Original submission.'
+        }</p>
+        <ScoreTable ratings={review.ratings}/>
+        <p><strong>{REVIEW_RECOMMENDATIONS[review.recommendation]}</strong></p>
+        <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
+      </details>)}
+      {legacy.error && <p className="message error">Earlier four-criterion reviews could not be loaded.</p>}
+      {(legacy.data ?? []).map(review=><details className="plain-card app-review-details" key={review.id}>
+        <summary>{reviewerName(review.reviewer_id)} · Earlier four-criterion review</summary>
+        <p>Relevance {review.relevance}/5 · Rigour {review.rigour}/5 · Clarity {review.clarity}/5 · Impact {review.impact}/5</p>
+        <p><strong>{REVIEW_RECOMMENDATIONS[review.recommendation as Recommendation]}</strong></p>
+        <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
+        <p className="help">Saved {formatTime(review.updated_at)} WAT. This earlier rubric does not enter the ten-criterion average.</p>
+      </details>)}
+      {!scorecards.unavailable && !legacy.error && !evaluations.length && !(legacy.data ?? []).length &&
+        <p>No reviewer assessments have been submitted.</p>}
+    </Shell>;
+  }
+
+  const pageNumber = typeof page === 'string' && /^\d{1,5}$/.test(page) ? Math.max(1,Number(page)) : 1;
+  const first = (pageNumber - 1) * pageSize;
+  const result = await db.from('abstracts').select('id,title,track,serial_number,is_demo,revision_submitted_at')
+    .order('serial_number',{ascending:false}).range(first,first + pageSize);
+  const papers = (result.data ?? []).slice(0,pageSize);
+  const assessments = await loadScorecards(db,papers.map(paper=>paper.id));
+  return <Shell title="Abstract assessments" kicker="Organising committee"
+    intro="Open an abstract to see each reviewer’s scorecard, recommendation and comments." wide>
+    <div className="action-row">
+      <Link href="/dashboard/organiser">Back to organiser control centre</Link>
+      <Link href={route+'/ai-test'} className="app-button app-btn-secondary">AI reviewer test</Link>
+    </div>
+    {result.error || assessments.unavailable ? <p className="message error">Some assessment data could not be loaded.</p> : null}
+    {papers.length ? <div className="app-table-scroll" role="region" aria-label="Abstract assessment summaries" tabIndex={0}>
+      <table className="styled-table">
+        <thead><tr><th scope="col">Abstract</th><th scope="col">Sub-theme</th><th scope="col">Current reviews</th><th scope="col">Human average</th></tr></thead>
+        <tbody>{papers.map(paper=>{
+          const summary=abstractScoreSummary(assessments.rows,paper.id,paper.revision_submitted_at);
+          return <tr key={paper.id}>
+            <th scope="row"><Link href={route+'?abstract='+paper.id}>{abstractReference(paper.serial_number,paper.is_demo)} · {paper.title}</Link></th>
+            <td>{paper.track}</td>
+            <td>{assessments.unavailable ? 'Unavailable' : summary.count}</td>
+            <td>{assessments.unavailable ? 'Unavailable' : displayScore(summary.average)}
+              {summary.average!==null && summary.provisional && <p className="help">Provisional</p>}
+              {summary.scoreDisagreement || summary.recommendationDisagreement ? <p className="help">Disagreement flagged</p> : null}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+    </div> : !result.error && <p>No abstracts on this page.</p>}
+    <nav className="action-row" aria-label="Abstract assessment pages">
+      {pageNumber > 1 && <Link href={route+'?page='+(pageNumber-1)}>Previous page</Link>}
+      {(result.data?.length ?? 0) > pageSize && <Link href={route+'?page='+(pageNumber+1)}>Next page</Link>}
+    </nav>
+  </Shell>;
+}
