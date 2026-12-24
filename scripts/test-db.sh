@@ -30,8 +30,8 @@ build() { # $1=db $2=mode
     run "$1" "$f"
   done
   unset DRIFTED
-  # The historical workshop migration predates repeatability checks and is
-  # applied once by migration history. Continue replaying later migrations.
+  # The workshop migration is single-use and tracked by migration history.
+  # Continue replaying later migrations, including the scorecards migration.
   for f in supabase/migrations/*.sql; do
     [ "$(version "$f")" = 20261216174258 ] && continue
     [ "$(version "$f")" -gt "$BASELINE_MAX" ] && run "$1" "$f"

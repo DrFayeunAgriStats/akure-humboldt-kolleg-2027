@@ -10,8 +10,8 @@ export async function POST(request: NextRequest) {
   if (!reviewer) return error('Reviewer permission required.', 403);
   const data = await request.json().catch(() => null);
   const ratings = parseRatings(data?.ratings);
-  if (!data || !uuid.test(data.assignment_id ?? '') || !ratings ||
-      !Object.hasOwn(REVIEW_RECOMMENDATIONS, data.recommendation) ||
+  if (!data || typeof data.assignment_id !== 'string' || !uuid.test(data.assignment_id) || !ratings ||
+      typeof data.recommendation !== 'string' || !Object.hasOwn(REVIEW_RECOMMENDATIONS, data.recommendation) ||
       !validText(data.comments, 15, 4000) ||
       !(data.revision_at === null || (typeof data.revision_at === 'string' &&
         data.revision_at.length <= 40 && Number.isFinite(Date.parse(data.revision_at))))) {
