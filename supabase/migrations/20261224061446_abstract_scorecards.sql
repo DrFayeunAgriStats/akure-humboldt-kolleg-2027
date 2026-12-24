@@ -18,12 +18,21 @@ create index if not exists abstract_scorecards_reviewer_idx on public.abstract_r
 alter table public.abstract_review_scorecards enable row level security;
 revoke all on public.abstract_review_scorecards from public, anon, authenticated;
 grant select on public.abstract_review_scorecards to authenticated;
-drop policy if exists abstract_scorecards_read on public.abstract_review_scorecards;
-create policy abstract_scorecards_read on public.abstract_review_scorecards
-for select to authenticated using (
-  (select private.has_role('organiser')) or
-  (reviewer_id = (select auth.uid()) and (select private.has_role('reviewer')))
-);
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'abstract_review_scorecards'
+      and policyname = 'abstract_scorecards_read'
+  ) then
+    create policy abstract_scorecards_read on public.abstract_review_scorecards
+    for select to authenticated using (
+      (select private.has_role('organiser')) or
+      (reviewer_id = (select auth.uid()) and (select private.has_role('reviewer')))
+    );
+  end if;
+end
+$$;
 
 -- Keep the definer in the non-exposed schema. Return assigned, blind fields only.
 create or replace function private.review_scorecard_packets()
