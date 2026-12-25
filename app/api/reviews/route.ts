@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
   if (result.error?.code === '40001') {
     return error('The abstract has been revised. Refresh the page and assess the latest version.', 409);
   }
+  if (result.error?.code === '55000') return error('This abstract is waiting for its anonymous copy.', 409);
   if (result.error?.code === '42501') return error('This review assignment is no longer available to you.', 403);
   if (result.error) return error('The scorecard could not be saved. Please try again.', 500);
   return NextResponse.json({saved: true});

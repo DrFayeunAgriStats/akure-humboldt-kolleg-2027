@@ -54,6 +54,8 @@ create function t.approved_api_functions() returns table(signature text, fn regp
 language sql stable as $$
   select s, to_regprocedure(s) from unnest(array[
     'public.conference_reviewer_assignments()',
+    'public.conference_anonymous_review_packets()',
+    'public.release_conference_abstract_blind_copy(uuid,timestamp with time zone,text,text)',
     'public.conference_review_scorecard_packets()',
     'public.conference_reviewer_directory()',
     'public.find_conference_account(text)',

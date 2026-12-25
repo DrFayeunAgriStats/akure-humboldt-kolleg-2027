@@ -10,6 +10,8 @@ from public.review_assignments ra;
 grant select on scorecard_target to authenticated, anon;
 
 set role anon;
+select t.expect_error('select * from public.conference_anonymous_review_packets()', 'anonymous cannot read anonymous-copy packets', '42501');
+select t.expect_error('select * from public.abstract_blind_copies', 'anonymous cannot read the anonymous-copy table', '42501');
 select t.expect_error('select * from public.conference_review_scorecard_packets()', 'anonymous cannot read reviewer packets', '42501');
 select t.expect_error('select * from public.abstract_review_scorecards', 'anonymous cannot read assessments', '42501');
 reset role;
@@ -22,7 +24,23 @@ reset role;
 
 select t.as_user('20000000-0000-0000-0000-00000000000d','reviewer.sample@sample.test');
 set role authenticated;
-select t.expect_rows('select * from public.conference_review_scorecard_packets()',1,'reviewer receives the assigned abstract version');
+select t.expect_rows('select * from public.conference_anonymous_review_packets() where title is null and body is null',1,'pending assignment reveals no submitted title or body');
+select t.expect_rows('select * from public.conference_reviewer_assignments() where title is null and body is null and keywords is null and file_path is null',1,'legacy reviewer endpoint also withholds original content');
+select t.expect_error($$select public.release_conference_abstract_blind_copy(abstract,null,'Unauthorised title','Unauthorised copy') from scorecard_target$$,'reviewer cannot release an anonymous copy','42501');
+select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,ratings,'revise','Improve reporting of the design.') from scorecard_target$$,'reviewer cannot score a pending copy','55000');
+reset role;
+
+select t.as_user('20000000-0000-0000-0000-00000000000a','org.sample@sample.test');
+set role authenticated;
+select public.release_conference_abstract_blind_copy(abstract,null,'Anonymous soil study','Fictional anonymous text for the assigned review.') from scorecard_target;
+select t.expect_rows('select * from public.abstract_blind_copies',1,'organiser can view the released copy');
+reset role;
+
+select t.as_user('20000000-0000-0000-0000-00000000000d','reviewer.sample@sample.test');
+set role authenticated;
+select t.expect_rows('select * from public.abstract_blind_copies',0,'reviewer cannot read the copy table directly');
+select t.expect_rows($$select * from public.conference_anonymous_review_packets() where title='Anonymous soil study' and body='Fictional anonymous text for the assigned review.'$$,1,'reviewer sees exactly the approved title and text');
+select t.expect_rows($$select * from public.conference_review_scorecard_packets() where title='Anonymous soil study' and keywords is null and file_path is null$$,1,'the older scorecard endpoint also returns only approved content');
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,ratings-'english','revise','Improve reporting of the design.') from scorecard_target$$, 'missing criterion is rejected', '22023');
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,jsonb_set(ratings,'{methods}','6'),'revise','Improve reporting of the design.') from scorecard_target$$, 'out-of-range rating is rejected', '22023');
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,jsonb_set(ratings,'{methods}','"4"'),'revise','Improve reporting of the design.') from scorecard_target$$, 'text rating is rejected', '22023');
@@ -56,6 +74,19 @@ reset role;
 select t.as_user('20000000-0000-0000-0000-00000000000d','reviewer.sample@sample.test');
 set role authenticated;
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,ratings,'revise','A stale reviewer tab is tested.') from scorecard_target$$,'stale original-version tab cannot overwrite after revision','40001');
+select t.expect_rows('select * from public.conference_anonymous_review_packets() where title is null and body is null and revision_submitted_at is not null',1,'new author revision automatically withholds the previous anonymous copy');
+reset role;
+
+select t.as_user('20000000-0000-0000-0000-00000000000a','org.sample@sample.test');
+set role authenticated;
+select t.expect_error($$select public.release_conference_abstract_blind_copy(abstract,null,'Stale title','Stale copy') from scorecard_target$$,'organiser cannot release a copy for a superseded version','40001');
+select public.release_conference_abstract_blind_copy(a.id,a.revision_submitted_at,'Revised anonymous title','New anonymous abstract text.')
+from public.abstracts a join scorecard_target t on a.id=t.abstract;
+reset role;
+
+select t.as_user('20000000-0000-0000-0000-00000000000d','reviewer.sample@sample.test');
+set role authenticated;
+select t.expect_rows($$select * from public.conference_anonymous_review_packets() where title='Revised anonymous title'$$,1,'reviewer sees the newly released anonymous revision');
 select public.save_conference_abstract_scorecard(assignment_id,revision_submitted_at,ratings,'accept','Evidence is clear in the revised version.')
 from public.conference_review_scorecard_packets() cross join scorecard_target;
 select t.expect_rows('select * from public.abstract_review_scorecards',2,'each abstract version retains its own scorecard');
