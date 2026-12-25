@@ -35,21 +35,11 @@ export function simulatedAssessment(): SyntheticAssessment {
   return {ratings:sampleRatings, reasons:sampleReasons, total:weightedTotal(sampleRatings), source:'simulation'};
 }
 
-export function providerTestConfigured(oidcToken?: string | null): boolean {
-  return process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER === 'true' &&
-    Boolean(process.env.AI_ABSTRACT_REVIEW_MODEL?.trim() && gatewayCredential(oidcToken));
+export function providerTestConfigured(): boolean {
+  return process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER === 'true' && Boolean(process.env.GROQ_API_KEY?.trim());
 }
 
-function gatewayCredential(oidcToken?: string | null) {
-  return process.env.AI_GATEWAY_API_KEY?.trim() || oidcToken?.trim() ||
-    process.env.VERCEL_OIDC_TOKEN?.trim();
-}
-
-export class SyntheticGatewayBillingError extends Error {
-  constructor() {
-    super('AI Gateway credits are unavailable.');
-  }
-}
+export class SyntheticProviderError extends Error {}
 
 export function parseSyntheticProviderScore(payload: unknown): SyntheticAssessment {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Invalid model output.');
@@ -70,24 +60,25 @@ export function parseSyntheticProviderScore(payload: unknown): SyntheticAssessme
 }
 
 /** The provider receives a fixed fictional abstract, never an abstract ID or user-supplied text. */
-export async function runSyntheticModelAssessment(oidcToken?: string | null): Promise<SyntheticAssessment> {
-  const credential = gatewayCredential(oidcToken);
-  const model = process.env.AI_ABSTRACT_REVIEW_MODEL?.trim();
-  if (process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER !== 'true' || !credential || !model) {
+export async function runSyntheticModelAssessment(): Promise<SyntheticAssessment> {
+  const credential = process.env.GROQ_API_KEY?.trim();
+  if (process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER !== 'true' || !credential) {
     throw new Error('The synthetic model connection is not configured.');
   }
   const keys = REVIEW_CRITERIA.map(criterion=>criterion.id);
-  const response = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method:'POST',
     headers:{'Content-Type':'application/json', Authorization:'Bearer '+credential},
     cache:'no-store',
     signal:AbortSignal.timeout(23000),
     body:JSON.stringify({
-      model,
+      model:'openai/gpt-oss-20b',
       temperature:0,
-      max_tokens:1400,
+      reasoning_effort:'low',
+      include_reasoning:false,
+      max_completion_tokens:2200,
       messages:[
-        {role:'system',content:'Assess this fictional abstract using only the supplied rubric and evidence. Return one integer from 1 to 5 and a brief reason for each criterion. Do not give a conference decision.\n'+
+        {role:'system',content:'Assess this fictional abstract using only the supplied rubric and evidence. Return one integer from 1 to 5 and a one-sentence reason under 220 characters for each criterion. Do not give a conference decision.\n'+
           REVIEW_CRITERIA.map(criterion => criterion.id+' '+criterion.label+' — '+criterion.levels.map((level,index)=>(index+1)+' '+level).join('; ')).join('\n')},
         {role:'user',content:JSON.stringify(SYNTHETIC_ABSTRACT)}
       ],
@@ -101,12 +92,11 @@ export async function runSyntheticModelAssessment(oidcToken?: string | null): Pr
       }}}
     })
   });
-  if (response.status === 402 || response.status === 403) {
-    const failure = await response.json().catch(() => null);
-    const message = failure?.error?.message;
-    if (response.status === 402 || (typeof message === 'string' && /credit|billing|payment|credit card/i.test(message))) {
-      throw new SyntheticGatewayBillingError();
-    }
+  if (response.status === 429) {
+    throw new SyntheticProviderError('Groq’s request limit has been reached. Try again later or run the simulation.');
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new SyntheticProviderError('Groq rejected the test credentials. Check the project’s Groq key or run the simulation.');
   }
   if (!response.ok) throw new Error('The test model did not return an assessment.');
   const result = await response.json();
