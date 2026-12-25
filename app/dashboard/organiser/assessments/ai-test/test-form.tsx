@@ -14,12 +14,12 @@ export function TestForm({providerAvailable}: {providerAvailable: boolean}) {
   return <>
     <form className="action-row" action={action}>
       <button className="app-button" name="mode" value="simulation" disabled={pending}>Run simulated assessment</button>
-      {providerAvailable && <button className="app-button app-btn-secondary" name="mode" value="provider" disabled={pending}>Run external model on synthetic abstract</button>}
+      {providerAvailable && <button className="app-button app-btn-secondary" name="mode" value="provider" disabled={pending}>Run Groq on fictional abstract</button>}
     </form>
     {pending && <p role="status">Running the assessment test…</p>}
     {state.error && <p className="message error" role="alert">{state.error}</p>}
     {result && <section className="plain-card" aria-live="polite">
-      <h2>{result.source === 'simulation' ? 'Simulated AI assessment' : 'External model assessment of synthetic abstract'}</h2>
+      <h2>{result.source === 'simulation' ? 'Simulated AI assessment' : 'Groq assessment of fictional abstract'}</h2>
       <ScoreTable ratings={result.ratings} reasons={result.reasons}/>
       <p>Example human scores {exampleHumanScores.map(review=>review.total).join(', ')}</p>
       <p>Human average <strong>{displayScore(panel.average)}</strong></p>

@@ -9,7 +9,7 @@ registerHooks({
 });
 const {
   parseSyntheticProviderScore, providerTestConfigured, runSyntheticModelAssessment,
-  simulatedAssessment, SyntheticGatewayBillingError, SYNTHETIC_ABSTRACT
+  simulatedAssessment, SyntheticProviderError, SYNTHETIC_ABSTRACT
 } = await import('../lib/synthetic-abstract-review.ts');
 
 const ratings = score => Object.fromEntries(REVIEW_CRITERIA.map(criterion => [criterion.id,score]));
@@ -51,40 +51,42 @@ test('test assessment is labelled and provider outputs are validated and scored 
   assert.throws(()=>parseSyntheticProviderScore({ratings:sample.ratings,reasons:sample.reasons,total:100}));
 });
 
-test('keyless gateway sends only the fictional fixture and reports missing credits',async t=>{
-  const keys = ['AI_ABSTRACT_SYNTHETIC_PROVIDER','AI_ABSTRACT_REVIEW_MODEL','AI_GATEWAY_API_KEY','VERCEL_OIDC_TOKEN'];
+test('Groq receives only the fictional fixture and reports request limits and invalid credentials',async t=>{
+  const keys = ['AI_ABSTRACT_SYNTHETIC_PROVIDER','GROQ_API_KEY'];
   const original = keys.map(key=>process.env[key]);
   t.after(()=>keys.forEach((key,index)=>{
     if (original[index]===undefined) delete process.env[key];
     else process.env[key]=original[index];
   }));
-  delete process.env.AI_GATEWAY_API_KEY;
-  delete process.env.VERCEL_OIDC_TOKEN;
-  process.env.AI_ABSTRACT_REVIEW_MODEL='openai/gpt-4.1-mini';
+  delete process.env.GROQ_API_KEY;
   process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER='true';
 
   assert.equal(providerTestConfigured(),false);
-  assert.equal(providerTestConfigured('fictional-oidc-token'),true);
+  process.env.GROQ_API_KEY='fictional-groq-key';
+  assert.equal(providerTestConfigured(),true);
 
   const sample = simulatedAssessment();
   const completion = {choices:[{finish_reason:'stop',message:{
     content:JSON.stringify({ratings:sample.ratings,reasons:sample.reasons})
   }}]};
   const fetchMock = t.mock.method(globalThis,'fetch',async (url,options)=>{
-    assert.equal(url,'https://ai-gateway.vercel.sh/v1/chat/completions');
-    assert.equal(options.headers.Authorization,'Bearer fictional-oidc-token');
+    assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(options.headers.Authorization,'Bearer fictional-groq-key');
     const request = JSON.parse(options.body);
-    assert.equal(request.model,'openai/gpt-4.1-mini');
+    assert.equal(request.model,'openai/gpt-oss-20b');
     assert.deepEqual(JSON.parse(request.messages[1].content),SYNTHETIC_ABSTRACT);
     assert.equal(request.response_format.json_schema.strict,true);
+    assert.equal(request.include_reasoning,false);
     return Response.json(completion);
   });
-  const result=await runSyntheticModelAssessment('fictional-oidc-token');
+  const result=await runSyntheticModelAssessment();
   assert.equal(result.source,'model');
   assert.equal(result.total,73);
-  fetchMock.mock.mockImplementation(async ()=>Response.json({error:{message:'Add a credit card to use free AI Gateway credit.'}},{status:403}));
-  await assert.rejects(runSyntheticModelAssessment('fictional-oidc-token'),SyntheticGatewayBillingError);
+  fetchMock.mock.mockImplementation(async ()=>new Response(null,{status:429}));
+  await assert.rejects(runSyntheticModelAssessment(),{name:'Error',message:/request limit/});
+  fetchMock.mock.mockImplementation(async ()=>new Response(null,{status:401}));
+  await assert.rejects(runSyntheticModelAssessment(),SyntheticProviderError);
   process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER='false';
-  await assert.rejects(runSyntheticModelAssessment('fictional-oidc-token'),/not configured/);
-  assert.equal(fetchMock.mock.callCount(),2);
+  await assert.rejects(runSyntheticModelAssessment(),/not configured/);
+  assert.equal(fetchMock.mock.callCount(),3);
 });
