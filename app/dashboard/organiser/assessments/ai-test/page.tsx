@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {headers} from 'next/headers';
 import {Shell} from '@/components/Shell';
 import {requireRole} from '@/lib/supabase/server';
 import {providerTestConfigured, SYNTHETIC_ABSTRACT} from '@/lib/synthetic-abstract-review';
@@ -11,7 +12,7 @@ export default async function Page() {
   if (!await requireRole('organiser').catch(() => null)) {
     return <Shell title="Restricted area"><p>Organiser access is required to run the assessment test.</p></Shell>;
   }
-  const providerAvailable = providerTestConfigured();
+  const providerAvailable = providerTestConfigured((await headers()).get('x-vercel-oidc-token'));
   return <Shell title="AI reviewer test" kicker="Organising committee"
     intro="Check the ten-criterion assessment and panel average with a built-in fictional abstract." wide>
     <Link href="/dashboard/organiser/assessments">Back to abstract assessments</Link>

@@ -7,7 +7,10 @@ registerHooks({
     return nextResolve(specifier === './abstract-scorecard' ? './abstract-scorecard.ts' : specifier,context);
   }
 });
-const {parseSyntheticProviderScore, simulatedAssessment} = await import('../lib/synthetic-abstract-review.ts');
+const {
+  parseSyntheticProviderScore, providerTestConfigured, runSyntheticModelAssessment,
+  simulatedAssessment, SyntheticGatewayBillingError, SYNTHETIC_ABSTRACT
+} = await import('../lib/synthetic-abstract-review.ts');
 
 const ratings = score => Object.fromEntries(REVIEW_CRITERIA.map(criterion => [criterion.id,score]));
 test('ten ratings have exactly 100 available points and reject malformed submissions',()=>{
@@ -46,4 +49,42 @@ test('test assessment is labelled and provider outputs are validated and scored 
   assert.throws(()=>parseSyntheticProviderScore({ratings:{...sample.ratings,english:0},reasons:sample.reasons}));
   assert.throws(()=>parseSyntheticProviderScore({ratings:sample.ratings,reasons:{...sample.reasons,english:''}}));
   assert.throws(()=>parseSyntheticProviderScore({ratings:sample.ratings,reasons:sample.reasons,total:100}));
+});
+
+test('keyless gateway sends only the fictional fixture and reports missing credits',async t=>{
+  const keys = ['AI_ABSTRACT_SYNTHETIC_PROVIDER','AI_ABSTRACT_REVIEW_MODEL','AI_GATEWAY_API_KEY','VERCEL_OIDC_TOKEN'];
+  const original = keys.map(key=>process.env[key]);
+  t.after(()=>keys.forEach((key,index)=>{
+    if (original[index]===undefined) delete process.env[key];
+    else process.env[key]=original[index];
+  }));
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
+  process.env.AI_ABSTRACT_REVIEW_MODEL='openai/gpt-4.1-mini';
+  process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER='true';
+
+  assert.equal(providerTestConfigured(),false);
+  assert.equal(providerTestConfigured('fictional-oidc-token'),true);
+
+  const sample = simulatedAssessment();
+  const completion = {choices:[{finish_reason:'stop',message:{
+    content:JSON.stringify({ratings:sample.ratings,reasons:sample.reasons})
+  }}]};
+  const fetchMock = t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(url,'https://ai-gateway.vercel.sh/v1/chat/completions');
+    assert.equal(options.headers.Authorization,'Bearer fictional-oidc-token');
+    const request = JSON.parse(options.body);
+    assert.equal(request.model,'openai/gpt-4.1-mini');
+    assert.deepEqual(JSON.parse(request.messages[1].content),SYNTHETIC_ABSTRACT);
+    assert.equal(request.response_format.json_schema.strict,true);
+    return Response.json(completion);
+  });
+  const result=await runSyntheticModelAssessment('fictional-oidc-token');
+  assert.equal(result.source,'model');
+  assert.equal(result.total,73);
+  fetchMock.mock.mockImplementation(async ()=>Response.json({error:{message:'Add a credit card to use free AI Gateway credit.'}},{status:403}));
+  await assert.rejects(runSyntheticModelAssessment('fictional-oidc-token'),SyntheticGatewayBillingError);
+  process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER='false';
+  await assert.rejects(runSyntheticModelAssessment('fictional-oidc-token'),/not configured/);
+  assert.equal(fetchMock.mock.callCount(),2);
 });

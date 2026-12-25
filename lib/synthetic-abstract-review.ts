@@ -35,9 +35,20 @@ export function simulatedAssessment(): SyntheticAssessment {
   return {ratings:sampleRatings, reasons:sampleReasons, total:weightedTotal(sampleRatings), source:'simulation'};
 }
 
-export function providerTestConfigured(): boolean {
+export function providerTestConfigured(oidcToken?: string | null): boolean {
   return process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER === 'true' &&
-    Boolean(process.env.AI_GATEWAY_API_KEY && process.env.AI_ABSTRACT_REVIEW_MODEL);
+    Boolean(process.env.AI_ABSTRACT_REVIEW_MODEL?.trim() && gatewayCredential(oidcToken));
+}
+
+function gatewayCredential(oidcToken?: string | null) {
+  return process.env.AI_GATEWAY_API_KEY?.trim() || oidcToken?.trim() ||
+    process.env.VERCEL_OIDC_TOKEN?.trim();
+}
+
+export class SyntheticGatewayBillingError extends Error {
+  constructor() {
+    super('AI Gateway credits are unavailable.');
+  }
 }
 
 export function parseSyntheticProviderScore(payload: unknown): SyntheticAssessment {
@@ -59,16 +70,20 @@ export function parseSyntheticProviderScore(payload: unknown): SyntheticAssessme
 }
 
 /** The provider receives a fixed fictional abstract, never an abstract ID or user-supplied text. */
-export async function runSyntheticModelAssessment(): Promise<SyntheticAssessment> {
-  if (!providerTestConfigured()) throw new Error('The synthetic model connection is not configured.');
+export async function runSyntheticModelAssessment(oidcToken?: string | null): Promise<SyntheticAssessment> {
+  const credential = gatewayCredential(oidcToken);
+  const model = process.env.AI_ABSTRACT_REVIEW_MODEL?.trim();
+  if (process.env.AI_ABSTRACT_SYNTHETIC_PROVIDER !== 'true' || !credential || !model) {
+    throw new Error('The synthetic model connection is not configured.');
+  }
   const keys = REVIEW_CRITERIA.map(criterion=>criterion.id);
   const response = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
     method:'POST',
-    headers:{'Content-Type':'application/json', Authorization:'Bearer '+process.env.AI_GATEWAY_API_KEY},
+    headers:{'Content-Type':'application/json', Authorization:'Bearer '+credential},
     cache:'no-store',
     signal:AbortSignal.timeout(23000),
     body:JSON.stringify({
-      model:process.env.AI_ABSTRACT_REVIEW_MODEL,
+      model,
       temperature:0,
       max_tokens:1400,
       messages:[
@@ -86,6 +101,13 @@ export async function runSyntheticModelAssessment(): Promise<SyntheticAssessment
       }}}
     })
   });
+  if (response.status === 402 || response.status === 403) {
+    const failure = await response.json().catch(() => null);
+    const message = failure?.error?.message;
+    if (response.status === 402 || (typeof message === 'string' && /credit|billing|payment|credit card/i.test(message))) {
+      throw new SyntheticGatewayBillingError();
+    }
+  }
   if (!response.ok) throw new Error('The test model did not return an assessment.');
   const result = await response.json();
   const choice = result.choices?.[0];
