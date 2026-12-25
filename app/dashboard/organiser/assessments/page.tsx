@@ -6,6 +6,7 @@ import {THEMES} from '@/lib/themes';
 import {displayScore, REVIEW_RECOMMENDATIONS, sameAbstractVersion, type Recommendation} from '@/lib/abstract-scorecard';
 import {abstractScoreSummary, loadScorecards} from '@/lib/abstract-scorecard-data';
 import {ScoreTable} from './score-table';
+import {BlindCopyForm} from './blind-copy-form';
 
 export const metadata = {title: 'Abstract assessments', robots: {index: false, follow: false}};
 export const dynamic = 'force-dynamic';
@@ -25,16 +26,19 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
   const db = await getSupabaseServer();
   if (abstract) {
     const record = await db.from('abstracts')
-      .select('id,title,serial_number,track,is_demo,revision_submitted_at')
+      .select('id,title,body,file_path,serial_number,track,is_demo,revision_submitted_at')
       .eq('id', abstract).maybeSingle();
     if (record.error || !record.data) {
       return <Shell title="Abstract unavailable"><Link href={route}>Back to abstract assessments</Link></Shell>;
     }
     const paper = record.data;
-    const [scorecards, assignments, directory] = await Promise.all([
+    const copyQuery = db.from('abstract_blind_copies').select('title,body').eq('abstract_id', paper.id);
+    const [scorecards, assignments, directory, blindCopy, attachment] = await Promise.all([
       loadScorecards(db,[paper.id]),
       db.from('review_assignments').select('id,reviewer_id').eq('abstract_id', paper.id),
-      db.rpc('conference_reviewer_directory')
+      db.rpc('conference_reviewer_directory'),
+      (paper.revision_submitted_at ? copyQuery.eq('revision_at', paper.revision_submitted_at) : copyQuery.is('revision_at', null)).maybeSingle(),
+      paper.file_path ? db.storage.from('abstract-files').createSignedUrl(paper.file_path, 180) : null
     ]);
     const assigned = assignments.data ?? [];
     const names = new Map<string,string>((directory.data ?? []).map(
@@ -68,6 +72,19 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
           </>}
         <p className="help">Official abstracts currently use human scores. <Link href={route+'/ai-test'}>Open the separate AI test</Link>.</p>
       </div>
+      <section className="plain-card" aria-labelledby="anonymous-copy-heading">
+        <h2 id="anonymous-copy-heading">Anonymous copy for reviewers</h2>
+        <p>Only the title and text entered below will appear in the reviewer portal. Copy the scientific content and remove details that identify the authors.</p>
+        <details className="app-review-details">
+          <summary>View original submission</summary>
+          <h3>{paper.title}</h3>
+          {paper.body ? <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{paper.body}</p> : <p>The author supplied the abstract in an attachment.</p>}
+          {attachment?.data?.signedUrl && <p><a href={attachment.data.signedUrl} target="_blank" rel="noreferrer">Open original attachment</a></p>}
+          {paper.file_path && !attachment?.data?.signedUrl && <p className="message error">The original attachment is unavailable.</p>}
+        </details>
+        {blindCopy.error ? <p className="message error">The anonymous copy could not be loaded.</p> :
+          <BlindCopyForm key={paper.revision_submitted_at ?? 'original'} abstract={paper.id} revision={paper.revision_submitted_at} copy={blindCopy.data} />}
+      </section>
       <h2>Reviewer evaluations</h2>
       {evaluations.map(review=><details className="plain-card app-review-details" key={review.id}>
         <summary>{reviewerName(review.reviewer_id)} · {displayScore(review.total)} · {
@@ -98,22 +115,30 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
   const result = await db.from('abstracts').select('id,title,track,serial_number,is_demo,revision_submitted_at')
     .order('serial_number',{ascending:false}).range(first,first + pageSize);
   const papers = (result.data ?? []).slice(0,pageSize);
-  const assessments = await loadScorecards(db,papers.map(paper=>paper.id));
+  const paperIds = papers.map(paper=>paper.id);
+  const [assessments, copies] = await Promise.all([
+    loadScorecards(db,paperIds),
+    paperIds.length ? db.from('abstract_blind_copies').select('abstract_id,revision_at').in('abstract_id',paperIds) : null
+  ]);
   return <Shell title="Abstract assessments" kicker="Organising committee"
     intro="Open an abstract to see each reviewer’s scorecard, recommendation and comments." wide>
     <div className="action-row">
       <Link href="/dashboard/organiser">Back to organiser control centre</Link>
       <Link href={route+'/ai-test'} className="app-button app-btn-secondary">AI reviewer test</Link>
     </div>
-    {result.error || assessments.unavailable ? <p className="message error">Some assessment data could not be loaded.</p> : null}
+    {result.error || assessments.unavailable || copies?.error ? <p className="message error">Some assessment data could not be loaded.</p> : null}
     {papers.length ? <div className="app-table-scroll" role="region" aria-label="Abstract assessment summaries" tabIndex={0}>
       <table className="styled-table">
-        <thead><tr><th scope="col">Abstract</th><th scope="col">Sub-theme</th><th scope="col">Current reviews</th><th scope="col">Human average</th></tr></thead>
+        <thead><tr><th scope="col">Abstract</th><th scope="col">Sub-theme</th><th scope="col">Anonymous copy</th><th scope="col">Current reviews</th><th scope="col">Human average</th></tr></thead>
         <tbody>{papers.map(paper=>{
           const summary=abstractScoreSummary(assessments.rows,paper.id,paper.revision_submitted_at);
+          const copyReleased = (copies?.data ?? []).some(copy =>
+            copy.abstract_id === paper.id && sameAbstractVersion(copy.revision_at,paper.revision_submitted_at)
+          );
           return <tr key={paper.id}>
             <th scope="row"><Link href={route+'?abstract='+paper.id}>{abstractReference(paper.serial_number,paper.is_demo)} · {paper.title}</Link></th>
             <td>{paper.track}</td>
+            <td>{copies?.error ? 'Unavailable' : copyReleased ? 'Released' : 'Awaiting release'}</td>
             <td>{assessments.unavailable ? 'Unavailable' : summary.count}</td>
             <td>{assessments.unavailable ? 'Unavailable' : displayScore(summary.average)}
               {summary.average!==null && summary.provisional && <p className="help">Provisional</p>}

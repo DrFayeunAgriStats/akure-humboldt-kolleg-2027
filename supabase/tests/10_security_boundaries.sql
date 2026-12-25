@@ -145,7 +145,7 @@ set role authenticated;
 select t.expect_rows($$select * from public.abstracts$$, 0, 'reviewer cannot read abstract rows directly (no author name/email)');
 select t.expect_rows($$select * from public.conference_reviewer_assignments()$$, 1, 'reviewer sees the assigned abstract through the blind function');
 select t.expect_rows($$select * from public.registrations$$, 0, 'reviewer cannot see registrations');
-select t.expect_rows($$select * from storage.objects where name like '%/x.pdf'$$, 1, 'reviewer can open the assigned attachment');
+select t.expect_rows($$select * from storage.objects where name like '%/x.pdf'$$, 0, 'reviewer cannot open the assigned original attachment');
 select t.expect_rows($$select * from storage.objects where name like '%unrelated%'$$, 0, 'reviewer cannot see an attachment not linked to the assignment');
 insert into public.reviews(assignment_id, reviewer_id, relevance, rigour, clarity, impact, recommendation, comments)
   select id, '00000000-0000-0000-0000-00000000000d', 4, 4, 4, 4, 'accept', 'Sound methodology and clear framing.' from public.review_assignments;
