@@ -14,21 +14,17 @@ export type SyntheticAssessment = {
 };
 
 const sampleRatings: Ratings = {
-  alignment:5, originality:2, significance:3, objective:4, methods:4, evidence:4,
-  conclusions:4, structure:4, english:4, implications:3
+  alignment:5, originality:2, objective:4, methods:4, results:4, conclusions:4, english:4
 };
 
 const sampleReasons: SyntheticAssessment['reasons'] = {
   alignment:'Directly addresses moisture management and crop production under dry spells.',
   originality:'The example applies an established practice and does not explain a distinctive innovation.',
-  significance:'The question is relevant but the background gives little context on the size of the problem.',
   objective:'The objective identifies the intervention, stress period and response.',
   methods:'The example specifies treatment structure, blocking and replication. The analysis is not described.',
-  evidence:'The key contrast gives yields, a difference and uncertainty. The intermediate treatment is only described qualitatively.',
-  conclusions:'The conclusion follows from the simulated contrast and acknowledges limited transferability.',
-  structure:'The abstract moves logically from the question to the simulated findings and implication.',
+  results:'The key contrast gives yields, a difference and uncertainty. The intermediate treatment is only described qualitatively.',
+  conclusions:'The suggested next trial follows from the simulated contrast and acknowledges limited transferability.',
   english:'The wording is clear and consistent throughout.',
-  implications:'The example identifies a realistic next test, but does not explain where the work should be replicated.'
 };
 
 export function simulatedAssessment(): SyntheticAssessment {

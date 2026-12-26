@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
       !validText(data.comments, 15, 4000) ||
       !(data.revision_at === null || (typeof data.revision_at === 'string' &&
         data.revision_at.length <= 40 && Number.isFinite(Date.parse(data.revision_at))))) {
-    return error('Give all ten criteria an integer score from 1 to 5, choose a recommendation and add comments.');
+    return error('Give all seven criteria an integer score from 1 to 5, choose a recommendation and add comments.');
   }
 
   const db = await getSupabaseServer();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import test from 'node:test';
-import {panelScores, parseRatings, REVIEW_CRITERIA, weightedTotal} from '../lib/abstract-scorecard.ts';
+import {panelScores, parsePreviousRatings, parseRatings, PREVIOUS_CRITERIA, previousWeightedTotal, REVIEW_CRITERIA, weightedTotal} from '../lib/abstract-scorecard.ts';
 registerHooks({
   resolve(specifier,context,nextResolve) {
     return nextResolve(specifier === './abstract-scorecard' ? './abstract-scorecard.ts' : specifier,context);
@@ -13,8 +13,11 @@ const {
 } = await import('../lib/synthetic-abstract-review.ts');
 
 const ratings = score => Object.fromEntries(REVIEW_CRITERIA.map(criterion => [criterion.id,score]));
-test('ten ratings have exactly 100 available points and reject malformed submissions',()=>{
-  assert.equal(REVIEW_CRITERIA.length,10);
+test('the approved weights total 100 and reject malformed submissions',()=>{
+  assert.deepEqual(REVIEW_CRITERIA.map(({id,weight})=>[id,weight]),[
+    ['alignment',20],['originality',15],['objective',15],['methods',15],
+    ['results',15],['conclusions',10],['english',10]
+  ]);
   assert.equal(weightedTotal(parseRatings(ratings(1))),20);
   assert.equal(weightedTotal(parseRatings(ratings(5))),100);
   assert.equal(weightedTotal(parseRatings({...ratings(4),methods:5})),83);
@@ -22,6 +25,12 @@ test('ten ratings have exactly 100 available points and reject malformed submiss
   assert.equal(parseRatings({...ratings(4),methods:'4'}),null);
   assert.equal(parseRatings({...ratings(4),methods:undefined}),null);
   assert.equal(parseRatings({...ratings(4),extra:4}),null);
+});
+test('historical ten-criterion scores still use the original weights',()=>{
+  const previous = Object.fromEntries(PREVIOUS_CRITERIA.map(({id})=>[id,id==='alignment'?5:4]));
+  assert.equal(parseRatings(previous),null);
+  assert.equal(previousWeightedTotal(parsePreviousRatings(previous)),82);
+  assert.equal(parsePreviousRatings(ratings(4)),null);
 });
 test('the model stays at a quarter of the panel score even if one human review is pending',()=>{
   const [a,b,c] = [80,75,85].map(total=>({total,recommendation:'accept'}));
@@ -42,7 +51,7 @@ test('a 20-point spread and a split acceptance/rejection recommendation flag ind
 test('test assessment is labelled and provider outputs are validated and scored locally',()=>{
   const sample = simulatedAssessment();
   assert.equal(sample.source,'simulation');
-  assert.equal(sample.total,73);
+  assert.equal(sample.total,78);
   const model = parseSyntheticProviderScore({ratings:sample.ratings,reasons:sample.reasons});
   assert.equal(model.source,'model');
   assert.equal(model.total,sample.total);
@@ -76,12 +85,13 @@ test('Groq receives only the fictional fixture and reports request limits and in
     assert.equal(request.model,'openai/gpt-oss-20b');
     assert.deepEqual(JSON.parse(request.messages[1].content),SYNTHETIC_ABSTRACT);
     assert.equal(request.response_format.json_schema.strict,true);
+    assert.deepEqual(request.response_format.json_schema.schema.properties.ratings.required,REVIEW_CRITERIA.map(({id})=>id));
     assert.equal(request.include_reasoning,false);
     return Response.json(completion);
   });
   const result=await runSyntheticModelAssessment();
   assert.equal(result.source,'model');
-  assert.equal(result.total,73);
+  assert.equal(result.total,78);
   fetchMock.mock.mockImplementation(async ()=>new Response(null,{status:429}));
   await assert.rejects(runSyntheticModelAssessment(),{name:'Error',message:/request limit/});
   fetchMock.mock.mockImplementation(async ()=>new Response(null,{status:401}));

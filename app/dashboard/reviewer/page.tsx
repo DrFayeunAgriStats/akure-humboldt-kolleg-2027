@@ -4,7 +4,7 @@ import {getSupabaseServer,hasConfig,currentUser,requireRole} from '@/lib/supabas
 import {SignOut} from '../sign-out';
 import {ReviewForm} from './review-form';
 import {abstractReference} from '@/lib/conference-mode-shared';
-import {parseRatings, type Recommendation} from '@/lib/abstract-scorecard';
+import {CURRENT_RUBRIC_VERSION, parseRatings, type Recommendation} from '@/lib/abstract-scorecard';
 
 export const metadata={title:'Reviewer workspace',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -26,7 +26,7 @@ export default async function Page(){
   const papers=await Promise.all(((assignments.data||[]) as Assignment[]).map(async x=>{
     const query=db.from('abstract_review_scorecards')
       .select('assignment_id,reviewed_revision_at,ratings,recommendation,comments')
-      .eq('assignment_id',x.assignment_id).eq('reviewer_id',reviewer.id);
+      .eq('assignment_id',x.assignment_id).eq('reviewer_id',reviewer.id).eq('rubric_version',CURRENT_RUBRIC_VERSION);
     const review=await (x.revision_submitted_at
       ? query.eq('reviewed_revision_at',x.revision_submitted_at) : query.is('reviewed_revision_at',null)).maybeSingle();
     const prior=review.data as ExistingReview|null;
