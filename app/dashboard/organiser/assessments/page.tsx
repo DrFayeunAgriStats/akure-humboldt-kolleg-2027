@@ -3,7 +3,7 @@ import {Shell} from '@/components/Shell';
 import {getSupabaseServer, requireRole} from '@/lib/supabase/server';
 import {abstractReference} from '@/lib/conference-mode-shared';
 import {THEMES} from '@/lib/themes';
-import {displayScore, REVIEW_RECOMMENDATIONS, sameAbstractVersion, type Recommendation} from '@/lib/abstract-scorecard';
+import {CURRENT_RUBRIC_VERSION, displayScore, PREVIOUS_CRITERIA, REVIEW_CRITERIA, REVIEW_RECOMMENDATIONS, sameAbstractVersion, type Recommendation} from '@/lib/abstract-scorecard';
 import {abstractScoreSummary, loadScorecards} from '@/lib/abstract-scorecard-data';
 import {ScoreTable} from './score-table';
 import {BlindCopyForm} from './blind-copy-form';
@@ -64,8 +64,8 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
         {scorecards.unavailable || assignments.error
           ? <p className="message error">Review progress could not be loaded. Refresh to try again.</p>
           : <>
-            <p><strong>Current human average {displayScore(summary.average)}</strong></p>
-            <p>{summary.count} of {assigned.length} assigned reviewers scored this version. {summary.provisional && 'Provisional until three current scorecards are submitted.'}</p>
+            <p><strong>Current seven-criterion average {displayScore(summary.average)}</strong></p>
+            <p>{summary.count} of {assigned.length} assigned reviewers used the current rubric on this version. {summary.provisional && 'Provisional until three current scorecards are submitted.'}</p>
             <p>{paper.revision_submitted_at ? `Current revision received ${formatTime(paper.revision_submitted_at)} WAT.` : 'Original submission.'}</p>
             {summary.scoreDisagreement && <p className="message warn">Human scores differ by at least 20 points.</p>}
             {summary.recommendationDisagreement && <p className="message warn">Human reviewers disagree on acceptance and rejection.</p>}
@@ -87,13 +87,15 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
       </section>
       <h2>Reviewer evaluations</h2>
       {evaluations.map(review=><details className="plain-card app-review-details" key={review.id}>
-        <summary>{reviewerName(review.reviewer_id)} · {displayScore(review.total)} · {
+        <summary>{reviewerName(review.reviewer_id)} · {displayScore(review.total)} · {review.rubric_version === 1 ? 'Earlier ten-criterion rubric' : 'Seven-criterion rubric'} · {
           sameAbstractVersion(review.reviewed_revision_at,paper.revision_submitted_at) ? 'Current version' : 'Earlier version'
         }</summary>
         <p className="help">Saved {formatTime(review.updated_at)} WAT. {
           review.reviewed_revision_at ? `Revision received ${formatTime(review.reviewed_revision_at)} WAT.` : 'Original submission.'
         }</p>
-        <ScoreTable ratings={review.ratings}/>
+        {review.rubric_version === CURRENT_RUBRIC_VERSION
+          ? <ScoreTable criteria={REVIEW_CRITERIA} ratings={review.ratings}/>
+          : <ScoreTable criteria={PREVIOUS_CRITERIA} ratings={review.ratings}/>}
         <p><strong>{REVIEW_RECOMMENDATIONS[review.recommendation]}</strong></p>
         <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
       </details>)}
@@ -103,7 +105,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
         <p>Relevance {review.relevance}/5 · Rigour {review.rigour}/5 · Clarity {review.clarity}/5 · Impact {review.impact}/5</p>
         <p><strong>{REVIEW_RECOMMENDATIONS[review.recommendation as Recommendation]}</strong></p>
         <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
-        <p className="help">Saved {formatTime(review.updated_at)} WAT. This earlier rubric does not enter the ten-criterion average.</p>
+        <p className="help">Saved {formatTime(review.updated_at)} WAT. Current averages use the committee-approved seven-criterion rubric.</p>
       </details>)}
       {!scorecards.unavailable && !legacy.error && !evaluations.length && !(legacy.data ?? []).length &&
         <p>No reviewer assessments have been submitted.</p>}
@@ -129,7 +131,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
     {result.error || assessments.unavailable || copies?.error ? <p className="message error">Some assessment data could not be loaded.</p> : null}
     {papers.length ? <div className="app-table-scroll" role="region" aria-label="Abstract assessment summaries" tabIndex={0}>
       <table className="styled-table">
-        <thead><tr><th scope="col">Abstract</th><th scope="col">Sub-theme</th><th scope="col">Anonymous copy</th><th scope="col">Current reviews</th><th scope="col">Human average</th></tr></thead>
+        <thead><tr><th scope="col">Abstract</th><th scope="col">Sub-theme</th><th scope="col">Anonymous copy</th><th scope="col">Current reviews</th><th scope="col">Seven-criterion average</th></tr></thead>
         <tbody>{papers.map(paper=>{
           const summary=abstractScoreSummary(assessments.rows,paper.id,paper.revision_submitted_at);
           const copyReleased = (copies?.data ?? []).some(copy =>

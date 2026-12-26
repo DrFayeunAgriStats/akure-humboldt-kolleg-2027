@@ -50,7 +50,7 @@ export function ReviewForm({assignmentId, revisionAt, initialReview}: {
 
   return <form className="app-form" onSubmit={submit}>
     <h3>Scientific assessment {saved && <span className="pill">Saved</span>}</h3>
-    <p className="help">Rate all ten criteria from 1 to 5. Assess evidence appropriate to the research design. Judge English by readability and accept consistent British or American spelling.</p>
+    <p className="help">Rate all seven criteria from 1 to 5. Assess evidence appropriate to the research design. Judge English by readability and accept consistent British or American spelling.</p>
     {REVIEW_CRITERIA.map(criterion => <label key={criterion.id}>
       {criterion.label} ({criterion.weight} points)
       <select name={criterion.id} required value={ratings[criterion.id] ?? ''}
@@ -61,7 +61,7 @@ export function ReviewForm({assignmentId, revisionAt, initialReview}: {
         </option>)}
       </select>
     </label>)}
-    <p aria-live="polite"><strong>{completeRatings ? `Weighted score ${weightedTotal(completeRatings)} / 100` : `${Object.keys(ratings).length} of 10 criteria rated`}</strong></p>
+    <p aria-live="polite"><strong>{completeRatings ? `Weighted score ${weightedTotal(completeRatings)} / 100` : `${Object.keys(ratings).length} of ${REVIEW_CRITERIA.length} criteria rated`}</strong></p>
     <label>Recommendation
       <select name="recommendation" required defaultValue={initialReview?.recommendation ?? ''}>
         <option value="" disabled>Select recommendation</option>

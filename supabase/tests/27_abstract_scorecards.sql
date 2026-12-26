@@ -5,9 +5,16 @@
 
 create temporary table scorecard_target as
 select ra.id as assignment, ra.abstract_id as abstract,
-  '{"alignment":4,"originality":3,"significance":4,"objective":5,"methods":4,"evidence":3,"conclusions":4,"structure":4,"english":5,"implications":3}'::jsonb as ratings
+  '{"alignment":4,"originality":3,"objective":5,"methods":4,"results":3,"conclusions":4,"english":5}'::jsonb as ratings,
+  '{"alignment":4,"originality":3,"significance":4,"objective":5,"methods":4,"evidence":3,"conclusions":4,"structure":4,"english":5,"implications":3}'::jsonb as previous_ratings
 from public.review_assignments ra;
 grant select on scorecard_target to authenticated, anon;
+
+-- Existing assessments use the original rubric version.
+insert into public.abstract_review_scorecards
+  (assignment_id, abstract_id, reviewer_id, ratings, recommendation, comments)
+select t.assignment,t.abstract,ra.reviewer_id,t.previous_ratings,'revise','An existing ten-criterion assessment.'
+from scorecard_target t join public.review_assignments ra on ra.id=t.assignment;
 
 set role anon;
 select t.expect_error('select * from public.conference_anonymous_review_packets()', 'anonymous cannot read anonymous-copy packets', '42501');
@@ -44,9 +51,10 @@ select t.expect_rows($$select * from public.conference_review_scorecard_packets(
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,ratings-'english','revise','Improve reporting of the design.') from scorecard_target$$, 'missing criterion is rejected', '22023');
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,jsonb_set(ratings,'{methods}','6'),'revise','Improve reporting of the design.') from scorecard_target$$, 'out-of-range rating is rejected', '22023');
 select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,jsonb_set(ratings,'{methods}','"4"'),'revise','Improve reporting of the design.') from scorecard_target$$, 'text rating is rejected', '22023');
+select t.expect_error($$select public.save_conference_abstract_scorecard(assignment,null,previous_ratings,'revise','A stale form uses ten criteria.') from scorecard_target$$, 'the earlier rubric cannot be submitted again', '22023');
 select public.save_conference_abstract_scorecard(assignment,null,ratings,'revise','Improve reporting of the design.') from scorecard_target;
 select public.save_conference_abstract_scorecard(assignment,null,ratings,'accept','The revised assessment comments are complete.') from scorecard_target;
-select t.expect_rows('select * from public.abstract_review_scorecards where recommendation = ''accept'' and reviewed_revision_at is null',1,'editing a scorecard updates the same original-version row');
+select t.expect_rows('select * from public.abstract_review_scorecards where recommendation = ''accept'' and reviewed_revision_at is null and rubric_version=2',1,'editing a scorecard updates the same original-version row');
 select t.expect_error($$update public.abstract_review_scorecards set comments='Direct write bypass attempt denied'$$,'reviewer cannot bypass the validated save function','42501');
 reset role;
 
@@ -57,7 +65,10 @@ reset role;
 
 select t.as_user('20000000-0000-0000-0000-00000000000a','org.sample@sample.test');
 set role authenticated;
-select t.expect_rows('select * from public.abstract_review_scorecards',1,'organiser can read completed scorecards');
+select t.expect_rows('select * from public.abstract_review_scorecards',2,'organiser can read both rubric versions');
+select t.ok((select c.ratings=t.previous_ratings and c.comments='An existing ten-criterion assessment.'
+  from public.abstract_review_scorecards c join scorecard_target t on c.assignment_id=t.assignment
+  where c.rubric_version=1), 'new scores preserve the historical ratings and comments');
 update public.abstracts set status='revision_requested',
   revision_request_id='10000000-0000-0000-0000-000000000011',
   revision_instructions='Clarify the methodology',revision_due_on=current_date+3
@@ -89,7 +100,8 @@ set role authenticated;
 select t.expect_rows($$select * from public.conference_anonymous_review_packets() where title='Revised anonymous title'$$,1,'reviewer sees the newly released anonymous revision');
 select public.save_conference_abstract_scorecard(assignment_id,revision_submitted_at,ratings,'accept','Evidence is clear in the revised version.')
 from public.conference_review_scorecard_packets() cross join scorecard_target;
-select t.expect_rows('select * from public.abstract_review_scorecards',2,'each abstract version retains its own scorecard');
+select t.expect_rows('select * from public.abstract_review_scorecards where rubric_version=2',2,'each abstract version retains its own new scorecard');
+select t.expect_rows('select * from public.abstract_review_scorecards where rubric_version=1',1,'the original rubric history still exists');
 reset role;
 
 select t.as_user('20000000-0000-0000-0000-00000000000a','org.sample@sample.test');

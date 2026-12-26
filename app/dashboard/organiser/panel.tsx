@@ -145,7 +145,7 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
     <div className="plain-card">
       <h3>Review reports & committee decisions</h3>
       <p className="help">Acceptance or rejection requires a completed human review of the current version. Test records cannot be released publicly.</p>
-      {scoresUnavailable && <p className="message error">Ten-criterion averages could not be loaded.</p>}
+      {scoresUnavailable && <p className="message error">Seven-criterion averages could not be loaded.</p>}
       {feedback&&<div role="status" className="message">{feedback}</div>}
       <div className="app-table-scroll" role="region" aria-label="Abstract decisions table" tabIndex={0}><table className="styled-table decision-table">
         <thead><tr><th>Reference & author</th><th>Track</th><th>Peer-review evidence</th><th>Committee decision</th><th>Assign reviewer</th><th>Public release</th></tr></thead>

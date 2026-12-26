@@ -13,7 +13,7 @@ export default async function Page() {
   }
   const providerAvailable = providerTestConfigured();
   return <Shell title="AI reviewer test" kicker="Organising committee"
-    intro="Check the ten-criterion assessment and panel average with a built-in fictional abstract." wide>
+    intro="Check the seven-criterion assessment and panel average with a built-in fictional abstract." wide>
     <Link href="/dashboard/organiser/assessments">Back to abstract assessments</Link>
     <div className="plain-card">
       <h2>{SYNTHETIC_ABSTRACT.title}</h2>
