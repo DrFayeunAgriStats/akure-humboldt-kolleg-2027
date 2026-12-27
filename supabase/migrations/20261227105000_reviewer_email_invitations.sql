@@ -1,5 +1,5 @@
 -- Organisers may authorise an email before its owner signs in.
-create table private.conference_reviewer_invitations (
+create table if not exists private.conference_reviewer_invitations (
   email text primary key check (email = lower(btrim(email)) and char_length(email) <= 254),
   invited_by uuid references auth.users(id) on delete set null,
   invited_at timestamptz not null default now()
@@ -7,7 +7,7 @@ create table private.conference_reviewer_invitations (
 alter table private.conference_reviewer_invitations enable row level security;
 revoke all on private.conference_reviewer_invitations from public, anon, authenticated;
 
-create function public.authorise_conference_reviewer(p_email text)
+create or replace function public.authorise_conference_reviewer(p_email text)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
   actor uuid := auth.uid();
@@ -43,7 +43,7 @@ begin
 end
 $$;
 
-create function public.pending_conference_reviewer_invitations()
+create or replace function public.pending_conference_reviewer_invitations()
 returns table(email text) language plpgsql stable security definer set search_path = '' as $$
 begin
   if not private.has_role('organiser') then
@@ -53,7 +53,7 @@ begin
 end
 $$;
 
-create function public.cancel_conference_reviewer_invitation(p_email text)
+create or replace function public.cancel_conference_reviewer_invitation(p_email text)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   if not private.has_role('organiser') then
@@ -65,7 +65,7 @@ end
 $$;
 
 -- The only claimable address is the signed-in user's verified email.
-create function public.activate_conference_reviewer_invitation()
+create or replace function public.activate_conference_reviewer_invitation()
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare
   actor uuid := auth.uid();
