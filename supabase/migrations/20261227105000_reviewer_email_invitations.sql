@@ -2,7 +2,8 @@
 create table if not exists private.conference_reviewer_invitations (
   email text primary key check (email = lower(btrim(email)) and char_length(email) <= 254),
   invited_by uuid references auth.users(id) on delete set null,
-  invited_at timestamptz not null default now()
+  invited_at timestamptz not null default now(),
+  status text not null default 'pending' check (status in ('pending','activated','cancelled'))
 );
 alter table private.conference_reviewer_invitations enable row level security;
 revoke all on private.conference_reviewer_invitations from public, anon, authenticated;
@@ -23,9 +24,9 @@ begin
   end if;
 
   -- Serialize with a concurrent acceptance or cancellation for this email.
-  insert into private.conference_reviewer_invitations as i (email, invited_by)
+  insert into private.conference_reviewer_invitations (email, invited_by)
   values (address, actor)
-  on conflict (email) do update set invited_by = coalesce(i.invited_by, excluded.invited_by);
+  on conflict (email) do update set status = 'pending', invited_by = excluded.invited_by, invited_at = now();
 
   select u.id, u.email_confirmed_at into reviewer, confirmed
   from auth.users u where lower(u.email) = address for share;
@@ -38,7 +39,7 @@ begin
 
   insert into public.user_roles (user_id, role, granted_by)
   values (reviewer, 'reviewer', actor) on conflict (user_id, role) do nothing;
-  delete from private.conference_reviewer_invitations i where i.email = address;
+  update private.conference_reviewer_invitations i set status = 'activated' where i.email = address;
   return reviewer;
 end
 $$;
@@ -49,7 +50,7 @@ begin
   if not private.has_role('organiser') then
     raise exception 'organiser role required' using errcode = '42501';
   end if;
-  return query select i.email from private.conference_reviewer_invitations i order by i.email;
+  return query select i.email from private.conference_reviewer_invitations i where i.status = 'pending' order by i.email;
 end
 $$;
 
@@ -59,7 +60,8 @@ begin
   if not private.has_role('organiser') then
     raise exception 'organiser role required' using errcode = '42501';
   end if;
-  delete from private.conference_reviewer_invitations i where i.email = lower(btrim(p_email));
+  update private.conference_reviewer_invitations i set status = 'cancelled'
+  where i.email = lower(btrim(p_email)) and i.status = 'pending';
   return found;
 end
 $$;
@@ -78,8 +80,8 @@ begin
     return false;
   end if;
 
-  delete from private.conference_reviewer_invitations i
-  where i.email = address returning i.invited_by into authorised_by;
+  update private.conference_reviewer_invitations i set status = 'activated'
+  where i.email = address and i.status = 'pending' returning i.invited_by into authorised_by;
   if not found then
     return false;
   end if;
