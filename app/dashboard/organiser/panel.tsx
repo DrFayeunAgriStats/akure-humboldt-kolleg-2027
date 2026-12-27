@@ -22,6 +22,7 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
 }){
   const toast=useToast(),[papers,setPapers]=useState(abstracts),[busy,setBusy]=useState(false);
   const [reviewers,setReviewers]=useState<Reviewer[]>([]),[reviewerChoices,setChoices]=useState<Record<string,string>>({});
+  const [pendingInvitations,setPendingInvitations]=useState<{email:string}[]>([]);
   const [reviewerEmail,setReviewerEmail]=useState(''),[roleBusy,setRoleBusy]=useState(false);
   const [feedback,setFeedback]=useState('');
   const reportMap=useMemo(()=>{
@@ -33,6 +34,7 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
     try{const res=await fetch('/api/organiser/reviewers',{cache:'no-store'});const data=await res.json();
       if(!res.ok)throw new Error(data.error||'Could not load reviewers');
       setReviewers(data.reviewers||[]);
+      setPendingInvitations(data.invitations||[]);
     }catch(e){toast(e instanceof Error?e.message:'Could not load reviewers.','error');}
   },[toast]);
   useEffect(()=>{void loadReviewers();},[loadReviewers]);
@@ -43,20 +45,24 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
       const res=await fetch('/api/organiser/reviewers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:reviewerEmail.trim()})});
       const data=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(data.error||'Could not grant reviewer access.');
-      toast('Reviewer access granted to '+data.reviewer.email+'.','success');
+      toast(data.pending
+        ? 'Reviewer invitation ready for '+data.reviewer.email+'. Share the reviewer sign-in page with them.'
+        : 'Reviewer access granted to '+data.reviewer.email+'.','success');
       setReviewerEmail('');await loadReviewers();
     }catch(e){toast(e instanceof Error?e.message:'Could not grant reviewer access.','error');}
     finally{setRoleBusy(false);}
   }
 
-  async function revokeReviewer(r:Reviewer){
-    if(!window.confirm('Remove reviewer access for '+r.email+'? Their saved reviews are kept, but they will no longer be able to open or edit assigned abstracts.'))return;
+  async function removeReviewerAccess(email:string,reviewerId?:string){
+    if(!window.confirm(reviewerId
+      ? 'Remove reviewer access for '+email+'? Their saved reviews are kept, but they will no longer be able to open or edit assigned abstracts.'
+      : 'Cancel the reviewer invitation for '+email+'?'))return;
     setRoleBusy(true);
     try{
-      const res=await fetch('/api/organiser/reviewers',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:r.id})});
+      const res=await fetch('/api/organiser/reviewers',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(reviewerId?{user_id:reviewerId}:{invitation_email:email})});
       const data=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(data.error||'Could not remove reviewer access.');
-      toast('Reviewer access removed for '+r.email+'.','success');
+      toast(reviewerId?'Reviewer access removed for '+email+'.':'Reviewer invitation cancelled for '+email+'.','success');
       await loadReviewers();
     }catch(e){toast(e instanceof Error?e.message:'Could not remove reviewer access.','error');}
     finally{setRoleBusy(false);}
@@ -124,15 +130,21 @@ export function OrganiserPanel({registrations,abstracts,reports,assignmentCounts
   return <>
     <div className="plain-card">
       <h3>Authorise a conference reviewer</h3>
-      <p className="help">The reviewer must first sign in to the conference portal with their own email. Only reviewer access can be granted here; organiser access is controlled separately.</p>
+      <p className="help">Authorise the reviewer’s email and share the <Link href="/login?mode=review">reviewer sign-in page</Link>. New reviewers activate access through the link sent to their email. Conference registration is separate.</p>
       <form onSubmit={grantReviewer} className="app-inline-form">
-        <label htmlFor="reviewer-email">Registered reviewer email</label>
+        <label htmlFor="reviewer-email">Reviewer email</label>
         <input id="reviewer-email" type="email" required value={reviewerEmail} onChange={e=>setReviewerEmail(e.target.value)} placeholder="reviewer@university.edu"/>
         <button className="app-button" disabled={roleBusy}>{roleBusy?'Granting…':'Grant reviewer access'}</button>
       </form>
+      {pendingInvitations.length > 0 && <>
+        <h4>Awaiting first sign-in</h4>
+        <ul className="reviewer-list">{pendingInvitations.map(({email})=><li key={email}><span>{email}</span>
+          <button type="button" className="app-btn-link" disabled={roleBusy} onClick={()=>void removeReviewerAccess(email)}>Cancel invitation<span className="sr-only"> for {email}</span></button>
+        </li>)}</ul>
+      </>}
       <h4>Current reviewers</h4>
       {reviewers.length?<ul className="reviewer-list">{reviewers.map(r=><li key={r.id}><span>{r.email}</span>
-        <button type="button" className="app-btn-link" disabled={roleBusy} onClick={()=>void revokeReviewer(r)}>Remove access<span className="sr-only"> for {r.email}</span></button></li>)}</ul>
+        <button type="button" className="app-btn-link" disabled={roleBusy} onClick={()=>void removeReviewerAccess(r.email,r.id)}>Remove access<span className="sr-only"> for {r.email}</span></button></li>)}</ul>
         :<p className="help">No reviewers authorised yet.</p>}
     </div>
     <div className="plain-card"><h3>Abstracts by scientific track</h3>

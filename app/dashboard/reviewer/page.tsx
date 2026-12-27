@@ -14,7 +14,7 @@ type ExistingReview={assignment_id:string;reviewed_revision_at:string|null;ratin
 export default async function Page(){
   if(!hasConfig())return <Shell title="Reviewer workspace"><div className="message warn">Reviewer login is not yet configured.</div></Shell>;
   const me=await currentUser();
-  if(!me)return <Shell title="Reviewer sign-in"><p>Sign in using your authorised reviewer email address.</p><Link className="app-button" href="/login?next=/dashboard/reviewer">Sign in</Link></Shell>;
+  if(!me)return <Shell title="Reviewer sign-in"><p>Sign in using your authorised reviewer email address.</p><Link className="app-button" href="/login?mode=review">Get an email sign-in link</Link></Shell>;
   const reviewer=await requireRole('reviewer');
   if(!reviewer)return <Shell title="Restricted reviewer area">
     <div className="message warn">Signed in as <strong>{me.email}</strong>. This account does not have the reviewer role.</div>

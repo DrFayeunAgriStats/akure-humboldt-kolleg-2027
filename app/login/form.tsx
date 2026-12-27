@@ -5,8 +5,8 @@ import {createBrowserClient} from '@supabase/ssr';
 import {SUPABASE_PUBLIC_URL, SUPABASE_PUBLIC_KEY} from '@/lib/supabase/public-config';
 import {NEXT_COOKIE} from '@/lib/redirect';
 
-type Mode = 'login' | 'create' | 'recover' | 'set';
-const labels = {login: 'Sign in', create: 'Create account', recover: 'Send password setup link', set: 'Save password'};
+type Mode = 'login' | 'create' | 'recover' | 'set' | 'review';
+const labels = {login: 'Sign in', create: 'Create account', recover: 'Send password setup link', set: 'Save password', review: 'Email my sign-in link'};
 
 export function LoginForm({next, mode}: {next: string; mode: Mode}) {
   const [error, setError] = useState('');
@@ -45,6 +45,12 @@ export function LoginForm({next, mode}: {next: string; mode: Mode}) {
           setNotice('If this address has an account, open the password setup email in this browser.');
           return;
         }
+        if (mode === 'review') {
+          const {error} = await auth.signInWithOtp({email, options: {emailRedirectTo: callback}});
+          if (error) throw error;
+          setNotice('Open the sign-in email in this browser to continue to your assigned abstracts.');
+          return;
+        }
         const {data, error} = await auth.signUp({email, password, options: {emailRedirectTo: callback}});
         if (error) throw error;
         if (!data.session) {
@@ -60,7 +66,7 @@ export function LoginForm({next, mode}: {next: string; mode: Mode}) {
   return <>
     <form className="app-form" onSubmit={submit}>
       {mode !== 'set' && <label>Email address<input required name="email" type="email" autoComplete="username" /></label>}
-      {mode !== 'recover' && <label>{mode === 'login' ? 'Password' : 'New password'}
+      {mode !== 'recover' && mode !== 'review' && <label>{mode === 'login' ? 'Password' : 'New password'}
         <input required name="password" type="password" minLength={mode === 'login' ? undefined : 8}
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>}
       {mode === 'set' && <label>Confirm new password
@@ -72,6 +78,6 @@ export function LoginForm({next, mode}: {next: string; mode: Mode}) {
     {mode === 'login' ? <>
       <p><Link href={'/login?mode=recover&next=' + destination}>Set or reset your password</Link></p>
       <p><Link href={'/login?mode=create&next=' + destination}>Create a portal account</Link></p>
-    </> : <p><Link href={'/login?next=' + destination}>Back to sign in</Link></p>}
+    </> : <p><Link href={'/login?next=' + destination}>{mode === 'review' ? 'Sign in with a password' : 'Back to sign in'}</Link></p>}
   </>;
 }
