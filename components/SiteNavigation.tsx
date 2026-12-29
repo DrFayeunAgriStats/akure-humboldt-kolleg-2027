@@ -31,7 +31,8 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
   const current = (href: string) => !href.includes('#') && (pathname === href || pathname.startsWith(href + '/')) ? 'page' : undefined;
-  const portalCurrent = pathname.startsWith('/dashboard') ? 'page' : undefined;
+  const reviewerCurrent = current('/dashboard/reviewer');
+  const portalCurrent = reviewerCurrent ? undefined : current('/dashboard');
   const links = NAV.filter(link => !link.publication || publication[link.publication]);
   const moreLinks = links.filter(link => link.more);
   const sponsor = INSTITUTIONS.sponsor;
@@ -72,7 +73,8 @@ export function SiteNavigation({publication}: {publication: PublicationStatus}) 
           </li>
         </ul>
         <div className="site-nav-actions">
-          <Link href="/dashboard" className="nav-portal" aria-current={portalCurrent}>My portal</Link>
+          <Link href="/dashboard" className="nav-portal" aria-current={portalCurrent} onClick={() => setOpen(false)}>My portal</Link>
+          <Link href="/login?mode=review" className="nav-portal" aria-current={reviewerCurrent} onClick={() => setOpen(false)}>Reviewer sign-in</Link>
           <Link href="/submit" className="btn btn-secondary btn-sm" aria-current={current('/submit')}>Submit abstract</Link>
           <Link href="/register" className="btn btn-primary btn-sm" aria-current={current('/register')}>Register</Link>
         </div>

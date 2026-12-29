@@ -22,6 +22,7 @@ export default async function Page() {
       <h2>Sign in to your portal</h2>
       <p>View your registration, submit abstracts or apply for the pre-conference workshop.</p>
       <Link className="app-button" href="/login?next=/dashboard">Sign in</Link>
+      <p className="signin-line"><Link href="/login?mode=review">Reviewer sign-in</Link></p>
       <p className="signin-line"><Link href="/pre-conference">Apply for the pre-conference workshop</Link></p>
     </div>
   </Shell>;

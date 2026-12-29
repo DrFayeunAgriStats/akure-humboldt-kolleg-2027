@@ -48,7 +48,7 @@ export function LoginForm({next, mode}: {next: string; mode: Mode}) {
         if (mode === 'review') {
           const {error} = await auth.signInWithOtp({email, options: {emailRedirectTo: callback}});
           if (error) throw error;
-          setNotice('Open the sign-in email in this browser to continue to your assigned abstracts.');
+          setNotice('Open the newest sign-in email in this browser. Check your junk folder if it does not arrive.');
           return;
         }
         const {data, error} = await auth.signUp({email, password, options: {emailRedirectTo: callback}});
@@ -78,6 +78,9 @@ export function LoginForm({next, mode}: {next: string; mode: Mode}) {
     {mode === 'login' ? <>
       <p><Link href={'/login?mode=recover&next=' + destination}>Set or reset your password</Link></p>
       <p><Link href={'/login?mode=create&next=' + destination}>Create a portal account</Link></p>
-    </> : <p><Link href={'/login?next=' + destination}>{mode === 'review' ? 'Sign in with a password' : 'Back to sign in'}</Link></p>}
+    </> : mode === 'review' ? <>
+      <p><Link href={'/login?mode=recover&next=' + destination}>Set or reset your reviewer password</Link> if your email link has expired or you prefer to use a password.</p>
+      <p><Link href={'/login?next=' + destination}>Sign in with a password</Link></p>
+    </> : <p><Link href={mode === 'recover' && next === '/dashboard/reviewer' ? '/login?mode=review' : '/login?next=' + destination}>Back to sign in</Link></p>}
   </>;
 }
