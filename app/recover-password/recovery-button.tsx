@@ -3,8 +3,9 @@
 import {useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 import {SUPABASE_PUBLIC_URL, SUPABASE_PUBLIC_KEY} from '@/lib/supabase/public-config';
+import {NEXT_COOKIE} from '@/lib/redirect';
 
-export function RecoveryButton() {
+export function RecoveryButton({next}: {next: string}) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -24,7 +25,8 @@ export function RecoveryButton() {
         setError('This password reset link is invalid or has expired. Request a fresh link below.');
         return;
       }
-      window.location.replace('/set-password');
+      document.cookie = NEXT_COOKIE + '=; path=/; max-age=0; samesite=lax';
+      window.location.replace('/set-password?next=' + encodeURIComponent(next));
     } catch {
       setError('Unable to reach the sign-in service. Check your connection and try again.');
     } finally {
