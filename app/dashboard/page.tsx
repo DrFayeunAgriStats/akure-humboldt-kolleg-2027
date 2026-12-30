@@ -36,6 +36,10 @@ export default async function Page() {
   ]);
   const isOrganiser = roles?.some(x => x.role === 'organiser');
   const isReviewer = roles?.some(x => x.role === 'reviewer');
+  const releasedFeedback = subs?.length
+    ? await db.from('abstract_author_feedback').select('abstract_id').in('abstract_id', subs.map(item => item.id))
+    : null;
+  const abstractsWithFeedback = new Set(releasedFeedback?.data?.map(item => item.abstract_id));
 
   return <Shell title="My portal" kicker="Private account" intro="Your registration, abstracts and their review status in one place." wide notice={<TestModeNotice show={testing} />}>
     <div className="app-topbar"><span>Signed in as <strong>{user.email}</strong></span><SignOut /></div>
@@ -83,6 +87,8 @@ export default async function Page() {
                 <td>Sub-theme {a.track}</td>
                 <td><span className={'status-pill status-' + a.status}>{STATUS_LABEL[a.status] || a.status}</span>
                   {a.status === 'revision_requested' && <p><Link href={`/dashboard/abstracts/${a.id}/revise`}>View corrections and revise</Link></p>}
+                  {a.status !== 'revision_requested' && abstractsWithFeedback.has(a.id) &&
+                    <p><Link href={`/dashboard/abstracts/${a.id}/revise`}>View reviewer feedback</Link></p>}
                 </td>
               </tr>)}</tbody>
             </table>
@@ -91,3 +97,4 @@ export default async function Page() {
     </section>
   </Shell>;
 }
+

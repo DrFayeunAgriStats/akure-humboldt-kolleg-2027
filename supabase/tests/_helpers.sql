@@ -67,7 +67,9 @@ language sql stable as $$
     'public.revoke_conference_reviewer(uuid)',
     'public.submit_abstract_revision(uuid,uuid,text,text,text,text,boolean)',
     'public.set_workshop_application_status(uuid,text)',
-    'public.save_conference_abstract_scorecard(uuid,timestamp with time zone,jsonb,text,text)'
+    'public.save_conference_abstract_scorecard(uuid,timestamp with time zone,jsonb,text,text)',
+    'public.save_conference_abstract_scorecard(uuid,timestamp with time zone,jsonb,text,text,text)',
+    'public.release_conference_author_feedback(uuid,timestamp with time zone,timestamp with time zone,text)'
   ]) as s
 $$;
 
@@ -124,3 +126,4 @@ create function t.table_privilege_diff() returns setof text language sql stable 
   select 'missing: ' || role || ' ' || priv || ' ' || tbl from (select * from t.expected_table_privileges() except select * from t.actual_table_privileges()) y
 $$;
 grant execute on all functions in schema t to anon, authenticated;
+

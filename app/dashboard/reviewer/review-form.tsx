@@ -6,7 +6,7 @@ import {
   REVIEW_RECOMMENDATIONS, RUBRIC_LEVELS, weightedTotal
 } from '@/lib/abstract-scorecard';
 
-type Prior = {ratings: Ratings; recommendation: Recommendation; comments: string};
+type Prior = {ratings: Ratings; recommendation: Recommendation; comments: string; authorComments: string};
 
 export function ReviewForm({assignmentId, revisionAt, initialReview}: {
   assignmentId: string; revisionAt: string | null; initialReview?: Prior;
@@ -34,13 +34,14 @@ export function ReviewForm({assignmentId, revisionAt, initialReview}: {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           assignment_id: assignmentId, revision_at: revisionAt, ratings: completeRatings,
-          recommendation: fields.get('recommendation'), comments: fields.get('comments')
+          recommendation: fields.get('recommendation'), comments: fields.get('comments'),
+          author_comments: fields.get('author_comments')
         })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Assessment could not be saved.');
       setSaved(true);
-      setFeedback({message: 'Assessment saved. The committee can now view your scorecard.', success: true});
+      setFeedback({message: 'Assessment saved. The committee will review any comments you wrote for the author before releasing them.', success: true});
     } catch (error) {
       setFeedback({message: error instanceof Error ? error.message : 'Network error. Please try again.', success: false});
     } finally {
@@ -68,11 +69,17 @@ export function ReviewForm({assignmentId, revisionAt, initialReview}: {
         {Object.entries(REVIEW_RECOMMENDATIONS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
     </label>
-    <label>Reviewer comments
-      <span className="help">Give one strength and the most important issue to address.</span>
-      <textarea name="comments" defaultValue={initialReview?.comments ?? ''} required minLength={15} maxLength={4000} rows={5}/>
+    <p>Complete at least one of the two feedback fields.</p>
+    <label>Comments for the author
+      <span className="help">List specific corrections or suggestions. Leave out your name and contact details. The organiser decides what to release.</span>
+      <textarea name="author_comments" defaultValue={initialReview?.authorComments ?? ''} maxLength={4000} rows={5}/>
+    </label>
+    <label>Confidential comments for the committee
+      <span className="help">Use this field for concerns or context meant only for the committee.</span>
+      <textarea name="comments" defaultValue={initialReview?.comments ?? ''} maxLength={4000} rows={4}/>
     </label>
     <button className="app-button" disabled={busy}>{busy ? 'Saving…' : saved ? 'Update assessment' : 'Submit assessment'}</button>
     {feedback && <div role={feedback.success ? 'status' : 'alert'} className={`message ${feedback.success ? 'success' : 'error'}`}>{feedback.message}</div>}
   </form>;
 }
+
