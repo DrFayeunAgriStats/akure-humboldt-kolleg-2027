@@ -100,3 +100,5 @@ test('Groq receives only the fictional fixture and reports request limits and in
   await assert.rejects(runSyntheticModelAssessment(),/not configured/);
   assert.equal(fetchMock.mock.callCount(),3);
 });
+
+import './test-word-reviews.mjs';

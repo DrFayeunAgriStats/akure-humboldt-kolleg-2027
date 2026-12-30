@@ -5,6 +5,8 @@ import {SignOut} from '../sign-out';
 import {ReviewForm} from './review-form';
 import {abstractReference} from '@/lib/conference-mode-shared';
 import {CURRENT_RUBRIC_VERSION, parseRatings, type Recommendation} from '@/lib/abstract-scorecard';
+import {listWordReviews} from '@/lib/word-review-data';
+import {WordReviewForm} from './word-review-form';
 
 export const metadata={title:'Reviewer workspace',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -22,7 +24,9 @@ export default async function Page(){
   </Shell>;
   const db=await getSupabaseServer();
   // Keep the text and its version token in the same blind database read.
-  const assignments=await db.rpc('conference_anonymous_review_packets');
+  const [assignments, wordReviews] = await Promise.all([
+    db.rpc('conference_anonymous_review_packets'), listWordReviews(db)
+  ]);
   const papers=await Promise.all(((assignments.data||[]) as Assignment[]).map(async x=>{
     const query=db.from('abstract_review_scorecards')
       .select('assignment_id,reviewed_revision_at,ratings,recommendation,comments,author_comments')
@@ -43,6 +47,9 @@ export default async function Page(){
         <h2>{x.title}</h2>
         <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{x.body}</p>
         {x.revision_submitted_at && <p className="help">This is the anonymous copy of the revised submission.</p>}
+        <WordReviewForm assignment={x.assignment_id}
+          pendingFile={wordReviews.files.some(file => file.assignment_id === x.assignment_id && file.current_version && !file.released_at)}
+          releasedFile={wordReviews.files.some(file => file.assignment_id === x.assignment_id && file.current_version && Boolean(file.released_at))}/>
         {x.reviewUnavailable
           ? <p className="message error">The saved assessment could not be loaded. Refresh before scoring.</p>
           : <ReviewForm key={x.revision_submitted_at ?? 'original'} assignmentId={x.assignment_id}

@@ -69,7 +69,11 @@ language sql stable as $$
     'public.set_workshop_application_status(uuid,text)',
     'public.save_conference_abstract_scorecard(uuid,timestamp with time zone,jsonb,text,text)',
     'public.save_conference_abstract_scorecard(uuid,timestamp with time zone,jsonb,text,text,text)',
-    'public.release_conference_author_feedback(uuid,timestamp with time zone,timestamp with time zone,text)'
+    'public.release_conference_author_feedback(uuid,timestamp with time zone,timestamp with time zone,text)',
+    'public.save_conference_word_review(uuid,timestamp with time zone,text,text,jsonb)',
+    'public.list_conference_word_reviews(uuid)',
+    'public.get_conference_word_review(uuid)',
+    'public.release_conference_word_review(uuid,jsonb)'
   ]) as s
 $$;
 

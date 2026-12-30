@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PGOPTIONS="-c client_min_messages=warning"   # hide routine NOTICEs, keep errors
-SUITES=(supabase/tests/10_security_boundaries.sql supabase/tests/15_privilege_matrix.sql supabase/tests/16_default_privileges.sql supabase/tests/20_option_a_transition.sql supabase/tests/25_abstract_revisions.sql supabase/tests/27_abstract_scorecards.sql supabase/tests/28_reviewer_email_invitations.sql)
+SUITES=(supabase/tests/10_security_boundaries.sql supabase/tests/15_privilege_matrix.sql supabase/tests/16_default_privileges.sql supabase/tests/20_option_a_transition.sql supabase/tests/25_abstract_revisions.sql supabase/tests/27_abstract_scorecards.sql supabase/tests/28_reviewer_email_invitations.sql supabase/tests/29_word_reviews.sql)
 BASELINE_MAX=20261114000200
 DBS=()
 trap 'for d in "${DBS[@]}"; do dropdb --if-exists "$d"; done' EXIT
@@ -94,3 +94,4 @@ run "$db" supabase/release/step_a_apply.sql 2>&1 | sed -n 's/^.*NOTICE:  \(STEP 
 run "$db" supabase/release/step_b_apply.sql 2>&1 | sed -n 's/^.*NOTICE:  \(STEP B verified.*\)$/  PASS \1/p'
 run "$db" supabase/tests/30_release_rollback.sql 2>&1 | report
 echo "ALL DATABASE SUITES PASSED (fresh, live-clone and release rehearsal)"
+
