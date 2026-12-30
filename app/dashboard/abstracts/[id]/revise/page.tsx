@@ -6,6 +6,7 @@ import {revisionDeadlineLabel, revisionUuid, todayInLagos} from '@/lib/revisions
 import {CONTACT} from '@/lib/site-content';
 import {getSupabaseServer, hasConfig} from '@/lib/supabase/server';
 import {RevisionForm} from './revision-form';
+import {listWordReviews} from '@/lib/word-review-data';
 
 export const metadata = {title: 'Abstract feedback and revisions', robots: {index: false, follow: false}};
 
@@ -23,8 +24,11 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
   if (error) return <Shell title="Revise your abstract"><p>The abstract could not be loaded. Please try again.</p></Shell>;
   if (!paper) notFound();
 
-  const feedback = await db.from('abstract_author_feedback')
-    .select('body,reviewed_revision_at').eq('abstract_id', id).maybeSingle();
+  const [feedback, wordReviews] = await Promise.all([
+    db.from('abstract_author_feedback').select('body,reviewed_revision_at').eq('abstract_id', id).maybeSingle(),
+    listWordReviews(db, id)
+  ]);
+  const releasedFiles = wordReviews.files.filter(file => file.released_at);
   const reference = abstractReference(paper.serial_number, paper.is_demo);
   const revisionOpen = paper.status === 'revision_requested';
   return <Shell title={revisionOpen ? 'Revise your abstract' : 'Feedback on your abstract'} kicker={reference}>
@@ -36,7 +40,15 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
         <p className="help">This feedback refers to an earlier version of your abstract.</p>}
       <p style={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{feedback.data.body}</p>
     </section>}
-    {!revisionOpen ? (!feedback.data && !feedback.error && <p>There is no open revision request for this abstract.</p>) :
+    {wordReviews.unavailable && <p className="message error">Word reviews could not be loaded. Refresh and try again.</p>}
+    {releasedFiles.length > 0 && <section className="plain-card">
+      <h2>Reviewed Word files</h2>
+      <ul>{releasedFiles.map((file, index) => <li key={file.id}>
+        <a href={'/api/word-reviews?file=' + file.id}>Download anonymous Word review {index + 1} (.docx)</a>
+        {!file.current_version && ' (earlier abstract version)'}
+      </li>)}</ul>
+    </section>}
+    {!revisionOpen ? (!feedback.data && !feedback.error && !releasedFiles.length && <p>There is no open revision request for this abstract.</p>) :
       <section className="plain-card">
         <h2>Requested corrections</h2>
         <p style={{whiteSpace: 'pre-wrap'}}>{paper.revision_instructions}</p>

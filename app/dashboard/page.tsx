@@ -4,6 +4,7 @@ import {getSupabaseServer, hasConfig} from '@/lib/supabase/server';
 import {SignOut} from './sign-out';
 import {participantTestMode, getConferenceSettings, registrationReference, abstractReference} from '@/lib/conference-mode';
 import {STATUS_LABEL} from '@/lib/labels';
+import {listWordReviews} from '@/lib/word-review-data';
 
 export const metadata = {
   title: 'My portal',
@@ -36,10 +37,12 @@ export default async function Page() {
   ]);
   const isOrganiser = roles?.some(x => x.role === 'organiser');
   const isReviewer = roles?.some(x => x.role === 'reviewer');
-  const releasedFeedback = subs?.length
-    ? await db.from('abstract_author_feedback').select('abstract_id').in('abstract_id', subs.map(item => item.id))
-    : null;
+  const [releasedFeedback, wordReviews] = subs?.length ? await Promise.all([
+    db.from('abstract_author_feedback').select('abstract_id').in('abstract_id', subs.map(item => item.id)),
+    listWordReviews(db)
+  ]) : [null, null];
   const abstractsWithFeedback = new Set(releasedFeedback?.data?.map(item => item.abstract_id));
+  for (const file of wordReviews?.files ?? []) if (file.released_at) abstractsWithFeedback.add(file.abstract_id);
 
   return <Shell title="My portal" kicker="Private account" intro="Your registration, abstracts and their review status in one place." wide notice={<TestModeNotice show={testing} />}>
     <div className="app-topbar"><span>Signed in as <strong>{user.email}</strong></span><SignOut /></div>

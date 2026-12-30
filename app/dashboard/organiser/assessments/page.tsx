@@ -8,6 +8,9 @@ import {abstractScoreSummary, currentScorecards, loadScorecards} from '@/lib/abs
 import {ScoreTable} from './score-table';
 import {BlindCopyForm} from './blind-copy-form';
 import {AuthorFeedbackForm} from './author-feedback-form';
+import {listWordReviews, loadWordReview} from '@/lib/word-review-data';
+import {previewWordReview, readStoredWord} from '@/lib/word-review-document';
+import {WordReviewPreview} from './word-review-preview';
 
 export const metadata = {title: 'Abstract assessments', robots: {index: false, follow: false}};
 export const dynamic = 'force-dynamic';
@@ -17,10 +20,10 @@ const pageSize = 25;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const formatTime = (time: string) => new Date(time).toLocaleString('en-GB', {timeZone: 'Africa/Lagos'});
 
-export default async function Page({searchParams}: {searchParams: Promise<{abstract?: string;page?: string}>}) {
+export default async function Page({searchParams}: {searchParams: Promise<{abstract?: string;page?: string;word?: string}>}) {
   const organiser = await requireRole('organiser').catch(() => null);
   if (!organiser) return <Shell title="Restricted area"><p>Organiser access is required to view abstract assessments.</p></Shell>;
-  const {abstract, page} = await searchParams;
+  const {abstract, page, word} = await searchParams;
   if (abstract && !uuid.test(abstract)) {
     return <Shell title="Abstract not found"><Link href={route}>Back to abstract assessments</Link></Shell>;
   }
@@ -34,19 +37,32 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
     }
     const paper = record.data;
     const copyQuery = db.from('abstract_blind_copies').select('title,body').eq('abstract_id', paper.id);
-    const [scorecards, assignments, directory, blindCopy, attachment, authorFeedback] = await Promise.all([
+    const [scorecards, assignments, directory, blindCopy, attachment, authorFeedback, wordReviews] = await Promise.all([
       loadScorecards(db,[paper.id]),
       db.from('review_assignments').select('id,reviewer_id').eq('abstract_id', paper.id),
       db.rpc('conference_reviewer_directory'),
       (paper.revision_submitted_at ? copyQuery.eq('revision_at', paper.revision_submitted_at) : copyQuery.is('revision_at', null)).maybeSingle(),
       paper.file_path ? db.storage.from('abstract-files').createSignedUrl(paper.file_path, 180) : null,
-      db.from('abstract_author_feedback').select('body,reviewed_revision_at,released_at').eq('abstract_id',paper.id).maybeSingle()
+      db.from('abstract_author_feedback').select('body,reviewed_revision_at,released_at').eq('abstract_id',paper.id).maybeSingle(),
+      listWordReviews(db, paper.id)
     ]);
     const assigned = assignments.data ?? [];
     const names = new Map<string,string>((directory.data ?? []).map(
       (reviewer: {user_id:string;user_email:string}) => [reviewer.user_id,reviewer.user_email] as const
     ));
     const reviewerName = (id: string) => names.get(id) ?? `Reviewer ${id.slice(0,8)}`;
+    const selectedWord = wordReviews.files.find(file => file.id === word);
+    let wordPreview: ReturnType<typeof previewWordReview> | undefined;
+    if (selectedWord) {
+      const {data} = await loadWordReview(db, selectedWord.id);
+      if (data && data.abstract_id === paper.id) {
+        try {
+          wordPreview = previewWordReview(readStoredWord(data.document));
+        } catch {
+          // A file that cannot be previewed cannot be released in the organiser portal.
+        }
+      }
+    }
     const legacy = assigned.length
       ? await db.from('reviews').select('id,reviewer_id,relevance,rigour,clarity,impact,recommendation,comments,updated_at')
         .in('assignment_id',assigned.map(item=>item.id)).order('updated_at',{ascending:false})
@@ -105,6 +121,26 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
                   published={releasedForCurrentVersion ? released.body : null} previousRelease={released?.released_at ?? null}/>
               : <p>There are no author comments to release for the current version.</p>}
           </>}
+      </section>
+      <section className="plain-card" aria-labelledby="word-feedback-heading">
+        <h2 id="word-feedback-heading">Word reviews for the author</h2>
+        {wordReviews.unavailable ? <p className="message error">Word reviews could not be loaded. Refresh and try again.</p> :
+          wordReviews.files.length ? <ul>
+            {wordReviews.files.map((file, index) => {
+              const reviewer = assigned.find(item => item.id === file.assignment_id);
+              return <li key={file.id}>
+                <Link href={route + '?abstract=' + paper.id + '&word=' + file.id + '#word-review-preview'}>
+                  Preview Word review {index + 1}
+                </Link>
+                {reviewer && ' · ' + reviewerName(reviewer.reviewer_id)}
+                {' · ' + (file.released_at ? 'Released' : file.can_release ? 'Awaiting approval' : 'Earlier copy')}
+              </li>;
+            })}
+          </ul> : <p>No Word reviews have been uploaded.</p>}
+        {word && (!selectedWord || !wordPreview) &&
+          <p className="message error" id="word-review-preview">This Word review could not be previewed. Check the current uploads.</p>}
+        {selectedWord && wordPreview &&
+          <WordReviewPreview file={selectedWord.id} preview={wordPreview} canRelease={selectedWord.can_release}/>}
       </section>
       <h2>Reviewer evaluations</h2>
       {evaluations.map(review=><details className="plain-card app-review-details" key={review.id}>
