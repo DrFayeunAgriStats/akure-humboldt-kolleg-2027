@@ -10,7 +10,7 @@ export const metadata={title:'Reviewer workspace',robots:{index:false,follow:fal
 export const dynamic='force-dynamic';
 
 type Assignment={assignment_id:string;serial_number:number;title:string|null;body:string|null;track:number;presentation_type:string;is_demo:boolean;revision_submitted_at:string|null};
-type ExistingReview={assignment_id:string;reviewed_revision_at:string|null;ratings:unknown;recommendation:Recommendation;comments:string};
+type ExistingReview={assignment_id:string;reviewed_revision_at:string|null;ratings:unknown;recommendation:Recommendation;comments:string;author_comments:string};
 export default async function Page(){
   if(!hasConfig())return <Shell title="Reviewer workspace"><div className="message warn">Reviewer login is not yet configured.</div></Shell>;
   const me=await currentUser();
@@ -25,14 +25,14 @@ export default async function Page(){
   const assignments=await db.rpc('conference_anonymous_review_packets');
   const papers=await Promise.all(((assignments.data||[]) as Assignment[]).map(async x=>{
     const query=db.from('abstract_review_scorecards')
-      .select('assignment_id,reviewed_revision_at,ratings,recommendation,comments')
+      .select('assignment_id,reviewed_revision_at,ratings,recommendation,comments,author_comments')
       .eq('assignment_id',x.assignment_id).eq('reviewer_id',reviewer.id).eq('rubric_version',CURRENT_RUBRIC_VERSION);
     const review=await (x.revision_submitted_at
       ? query.eq('reviewed_revision_at',x.revision_submitted_at) : query.is('reviewed_revision_at',null)).maybeSingle();
     const prior=review.data as ExistingReview|null;
     const ratings=parseRatings(prior?.ratings);
     return {...x,reviewUnavailable:Boolean(review.error),
-      initialReview:prior&&ratings?{ratings,recommendation:prior.recommendation,comments:prior.comments}:undefined};
+      initialReview:prior&&ratings?{ratings,recommendation:prior.recommendation,comments:prior.comments,authorComments:prior.author_comments}:undefined};
   }));
   return <Shell title="My assigned reviews" kicker="Peer review workspace" intro="Blind review: author identities are withheld. Score each abstract and give constructive comments." wide>
     <p>Signed in as <strong>{me.email}</strong>. You can assess only abstracts assigned to your account. Author identities are withheld for blind review.</p>
@@ -51,3 +51,4 @@ export default async function Page(){
     </article>):!assignments.error && <div className="message">No abstracts assigned to this reviewer yet.</div>}
   </Shell>;
 }
+

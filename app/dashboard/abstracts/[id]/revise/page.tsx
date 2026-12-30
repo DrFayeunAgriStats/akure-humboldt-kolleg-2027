@@ -7,7 +7,7 @@ import {CONTACT} from '@/lib/site-content';
 import {getSupabaseServer, hasConfig} from '@/lib/supabase/server';
 import {RevisionForm} from './revision-form';
 
-export const metadata = {title: 'Revise your abstract', robots: {index: false, follow: false}};
+export const metadata = {title: 'Abstract feedback and revisions', robots: {index: false, follow: false}};
 
 export default async function Page({params}: {params: Promise<{id: string}>}) {
   const {id} = await params;
@@ -18,15 +18,25 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
   if (!user) redirect('/login?next=' + encodeURIComponent('/dashboard/abstracts/' + id + '/revise'));
 
   const {data: paper, error} = await db.from('abstracts')
-    .select('serial_number,is_demo,title,body,file_path,status,revision_request_id,revision_instructions,revision_due_on')
+    .select('serial_number,is_demo,title,body,file_path,status,revision_request_id,revision_instructions,revision_due_on,revision_submitted_at')
     .eq('id', id).eq('user_id', user.id).maybeSingle();
   if (error) return <Shell title="Revise your abstract"><p>The abstract could not be loaded. Please try again.</p></Shell>;
   if (!paper) notFound();
 
+  const feedback = await db.from('abstract_author_feedback')
+    .select('body,reviewed_revision_at').eq('abstract_id', id).maybeSingle();
   const reference = abstractReference(paper.serial_number, paper.is_demo);
-  return <Shell title="Revise your abstract" kicker={reference}>
+  const revisionOpen = paper.status === 'revision_requested';
+  return <Shell title={revisionOpen ? 'Revise your abstract' : 'Feedback on your abstract'} kicker={reference}>
     <p><Link href="/dashboard">Return to my portal</Link></p>
-    {paper.status !== 'revision_requested' ? <p>There is no open revision request for this abstract.</p> :
+    {feedback.error && <p className="message error">Reviewer feedback could not be loaded. Refresh and try again.</p>}
+    {feedback.data && <section className="plain-card">
+      <h2>Anonymous reviewer feedback</h2>
+      {feedback.data.reviewed_revision_at !== paper.revision_submitted_at &&
+        <p className="help">This feedback refers to an earlier version of your abstract.</p>}
+      <p style={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{feedback.data.body}</p>
+    </section>}
+    {!revisionOpen ? (!feedback.data && !feedback.error && <p>There is no open revision request for this abstract.</p>) :
       <section className="plain-card">
         <h2>Requested corrections</h2>
         <p style={{whiteSpace: 'pre-wrap'}}>{paper.revision_instructions}</p>
@@ -37,3 +47,4 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
       </section>}
   </Shell>;
 }
+

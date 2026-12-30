@@ -4,9 +4,10 @@ import {getSupabaseServer, requireRole} from '@/lib/supabase/server';
 import {abstractReference} from '@/lib/conference-mode-shared';
 import {THEMES} from '@/lib/themes';
 import {CURRENT_RUBRIC_VERSION, displayScore, PREVIOUS_CRITERIA, REVIEW_CRITERIA, REVIEW_RECOMMENDATIONS, sameAbstractVersion, type Recommendation} from '@/lib/abstract-scorecard';
-import {abstractScoreSummary, loadScorecards} from '@/lib/abstract-scorecard-data';
+import {abstractScoreSummary, currentScorecards, loadScorecards} from '@/lib/abstract-scorecard-data';
 import {ScoreTable} from './score-table';
 import {BlindCopyForm} from './blind-copy-form';
+import {AuthorFeedbackForm} from './author-feedback-form';
 
 export const metadata = {title: 'Abstract assessments', robots: {index: false, follow: false}};
 export const dynamic = 'force-dynamic';
@@ -33,12 +34,13 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
     }
     const paper = record.data;
     const copyQuery = db.from('abstract_blind_copies').select('title,body').eq('abstract_id', paper.id);
-    const [scorecards, assignments, directory, blindCopy, attachment] = await Promise.all([
+    const [scorecards, assignments, directory, blindCopy, attachment, authorFeedback] = await Promise.all([
       loadScorecards(db,[paper.id]),
       db.from('review_assignments').select('id,reviewer_id').eq('abstract_id', paper.id),
       db.rpc('conference_reviewer_directory'),
       (paper.revision_submitted_at ? copyQuery.eq('revision_at', paper.revision_submitted_at) : copyQuery.is('revision_at', null)).maybeSingle(),
-      paper.file_path ? db.storage.from('abstract-files').createSignedUrl(paper.file_path, 180) : null
+      paper.file_path ? db.storage.from('abstract-files').createSignedUrl(paper.file_path, 180) : null,
+      db.from('abstract_author_feedback').select('body,reviewed_revision_at,released_at').eq('abstract_id',paper.id).maybeSingle()
     ]);
     const assigned = assignments.data ?? [];
     const names = new Map<string,string>((directory.data ?? []).map(
@@ -50,6 +52,10 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
         .in('assignment_id',assigned.map(item=>item.id)).order('updated_at',{ascending:false})
       : {data:[],error:null};
     const summary = abstractScoreSummary(scorecards.rows,paper.id,paper.revision_submitted_at);
+    const commentsForAuthor = currentScorecards(scorecards.rows, paper.id, paper.revision_submitted_at)
+      .map(review => review.author_comments.trim()).filter(Boolean);
+    const released = authorFeedback.data;
+    const releasedForCurrentVersion = released && sameAbstractVersion(released.reviewed_revision_at, paper.revision_submitted_at);
     const evaluations = [...scorecards.rows].sort((first,second)=>{
       const currentFirst = Number(sameAbstractVersion(first.reviewed_revision_at,paper.revision_submitted_at));
       const currentSecond = Number(sameAbstractVersion(second.reviewed_revision_at,paper.revision_submitted_at));
@@ -85,6 +91,21 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
         {blindCopy.error ? <p className="message error">The anonymous copy could not be loaded.</p> :
           <BlindCopyForm key={paper.revision_submitted_at ?? 'original'} abstract={paper.id} revision={paper.revision_submitted_at} copy={blindCopy.data} />}
       </section>
+      <section className="plain-card" aria-labelledby="author-feedback-heading">
+        <h2 id="author-feedback-heading">Anonymous feedback for the author</h2>
+        {authorFeedback.error || scorecards.unavailable
+          ? <p className="message error">Author feedback could not be loaded. Refresh and try again.</p>
+          : <>
+            {released && <p className="message success" role="status">
+              Feedback {releasedForCurrentVersion ? 'for this version' : 'for the earlier version'} was released on {formatTime(released.released_at)} WAT.
+            </p>}
+            {commentsForAuthor.length || releasedForCurrentVersion
+              ? <AuthorFeedbackForm key={released?.released_at ?? paper.revision_submitted_at ?? 'original'}
+                  abstract={paper.id} revision={paper.revision_submitted_at} comments={commentsForAuthor}
+                  published={releasedForCurrentVersion ? released.body : null} previousRelease={released?.released_at ?? null}/>
+              : <p>There are no author comments to release for the current version.</p>}
+          </>}
+      </section>
       <h2>Reviewer evaluations</h2>
       {evaluations.map(review=><details className="plain-card app-review-details" key={review.id}>
         <summary>{reviewerName(review.reviewer_id)} · {displayScore(review.total)} · {review.rubric_version === 1 ? 'Earlier ten-criterion rubric' : 'Seven-criterion rubric'} · {
@@ -97,7 +118,14 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
           ? <ScoreTable criteria={REVIEW_CRITERIA} ratings={review.ratings}/>
           : <ScoreTable criteria={PREVIOUS_CRITERIA} ratings={review.ratings}/>}
         <p><strong>{REVIEW_RECOMMENDATIONS[review.recommendation]}</strong></p>
-        <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
+        {review.author_comments && <div>
+          <h3>Comments for the author</h3>
+          <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.author_comments}</p>
+        </div>}
+        {review.comments && <div>
+          <h3>Confidential comments for the committee</h3>
+          <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.comments}</p>
+        </div>}
       </details>)}
       {legacy.error && <p className="message error">Earlier four-criterion reviews could not be loaded.</p>}
       {(legacy.data ?? []).map(review=><details className="plain-card app-review-details" key={review.id}>
@@ -155,3 +183,4 @@ export default async function Page({searchParams}: {searchParams: Promise<{abstr
     </nav>
   </Shell>;
 }
+

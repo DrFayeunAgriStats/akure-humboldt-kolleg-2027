@@ -13,6 +13,7 @@ export type Scorecard = {
   reviewed_revision_at: string | null;
   recommendation: Recommendation;
   comments: string;
+  author_comments: string;
   updated_at: string;
   total: number;
 } & ({rubric_version: 1; ratings: PreviousRatings} |
@@ -24,7 +25,7 @@ export async function loadScorecards(db: Database, ids: string[]) {
   const limit = 200;
   for (let offset = 0; ; offset += limit) {
     const result = await db.from('abstract_review_scorecards')
-      .select('id,abstract_id,assignment_id,reviewer_id,reviewed_revision_at,rubric_version,ratings,recommendation,comments,updated_at')
+      .select('id,abstract_id,assignment_id,reviewer_id,reviewed_revision_at,rubric_version,ratings,recommendation,comments,author_comments,updated_at')
       .in('abstract_id', ids).order('id').range(offset, offset + limit - 1);
     if (result.error) return {rows: [], unavailable: true};
     for (const row of result.data ?? []) {
@@ -52,3 +53,4 @@ export function currentScorecards(rows: Scorecard[], abstractId: string, revisio
 export function abstractScoreSummary(rows: Scorecard[], abstractId: string, revision: string | null) {
   return panelScores(currentScorecards(rows, abstractId, revision));
 }
+
